@@ -1,7 +1,7 @@
 // The student's own open wrong rules, then every wrong rule the site can recognise.
 (function () {
   const { h, store } = FWS.ui;
-  const practise = (alg, wrong) => h("a", { href: `#/${alg.id}/${1000 + Math.floor(Math.random() * 9000)}/${wrong.id}` }, `Practise ${alg.title.toLowerCase()}`);
+  const practise = (alg, wrong) => h("a", { href: `#/${alg.id}/${1000 + Math.floor(Math.random() * 9000)}/${wrong.id}` }, `Practise ${alg.title}`);
 
   function mine() {
     const open = FWS.progress.open(store.progress());
@@ -32,7 +32,7 @@
             h("p", { class: "name" }, wrong.name),
             wrong.kind === "convention" && h("p", { class: "quiet" }, "A different version"),
             h("p", {}, wrong.fix)))),
-          h("p", {}, h("a", { href: `#/${alg.id}` }, `Practise ${alg.title.toLowerCase()}`))))),
+          h("p", {}, h("a", { href: `#/${alg.id}` }, `Practise ${alg.title}`))))),
     ],
   });
 })();
