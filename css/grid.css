@@ -1,0 +1,42 @@
+/* The answer grid, the marks on it, and the drawings of trees, graphs and tables. */
+.scroll { overflow-x: auto; padding: 0.5rem 0.25rem; }
+.answers { border-collapse: collapse; }
+.answers th { font-weight: 600; padding: 0 0.75rem 0 0; text-align: left; white-space: nowrap; }
+.answers thead th { padding: 0 0.25rem 0.25rem; text-align: center; font-size: 0.85rem; color: var(--quiet); }
+.answers td { position: relative; border: 1px solid var(--line); background: var(--paper); height: 2.75rem; min-width: var(--cell); padding: 0; text-align: center; }
+.answers .given td { font: 1.15rem var(--print); background: transparent; }
+.answers td input, .answers td select, .written {
+  font: 1.45rem/1 var(--hand); color: var(--pen); text-align: center;
+  width: 100%; min-width: var(--cell); height: 2.7rem; min-height: 0; border: 0; border-radius: 0; background: transparent; padding: 0 0.2rem;
+}
+.answers td select { min-width: 6.5rem; }
+.answers td select option { font: 1rem var(--plain); background: var(--paper); color: var(--text); }
+.answers.few td { min-width: 6.5rem; }
+.written { display: grid; place-items: center; }
+
+/* The last cell of a row: the mark, or a button that copies the row above. */
+.answers td.side { border: 0; background: transparent; text-align: left; padding-left: 0.6rem; white-space: nowrap; }
+.answers td.side button { font-size: 0.85rem; font-weight: 400; min-height: 2rem; padding: 0.15rem 0.6rem; background: transparent; color: var(--quiet); border: 1px solid transparent; text-decoration: underline; }
+.mark { font: 1.5rem/1 var(--hand); }
+.mark.good { color: var(--green); }
+.mark.bad { color: var(--red); }
+.mark small { font-size: 1.1rem; }
+
+/* A red pen circle. */
+.answers td.wrong::after {
+  content: ""; position: absolute; inset: -5px -4px; pointer-events: none;
+  border: 2.5px solid var(--red); border-radius: 47% 53% 58% 42% / 56% 44% 52% 48%; transform: rotate(-5deg);
+}
+.answers td.wrong:nth-child(odd)::after { transform: rotate(4deg); border-radius: 55% 45% 44% 56% / 48% 55% 45% 52%; }
+
+.figure { max-width: 100%; height: auto; display: block; }
+.figure line { stroke: var(--line); stroke-width: 2; }
+.figure circle { fill: var(--paper); stroke: var(--text); stroke-width: 2; }
+.figure .done circle { stroke-width: 4; }
+.figure text { fill: var(--text); font: 600 16px var(--print); text-anchor: middle; dominant-baseline: central; }
+.figure .weight { font-size: 15px; paint-order: stroke; stroke: var(--paper); stroke-width: 6px; }
+.figure .note { font: 18px var(--hand); fill: var(--pen); }
+.slots { display: flex; flex-wrap: wrap; gap: 0.5rem 0; list-style: none; padding: 0; }
+.slots li { display: grid; justify-items: center; }
+.slots b { display: grid; place-items: center; font: 1.2rem var(--print); width: 2.8rem; height: 2.6rem; border: 1px solid var(--line); margin-left: -1px; background: var(--paper); }
+.slots small { color: var(--quiet); }

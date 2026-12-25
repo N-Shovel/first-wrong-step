@@ -1,0 +1,13 @@
+/* Worksheets on real paper: one student per page, black on white, no controls. */
+@media print {
+  :root { color-scheme: light; }
+  @page { margin: 14mm; }
+  html { background: none; font-size: 10.5pt; }
+  .top, .foot, .skip, .no-print, .answers .side { display: none !important; }
+  .paper { background: none; max-width: none; margin: 0; padding: 0; }
+  .sheet { break-after: page; }
+  .key .student { break-inside: avoid; }
+  .scroll { overflow: visible; }
+  .answers td, .answers td input { height: 2.3rem; }
+  body[data-print="sheets"] .key, body[data-print="key"] .sheet { display: none; }
+}

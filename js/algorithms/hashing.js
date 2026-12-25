@@ -74,6 +74,7 @@
       if (alg.primeSize && ![11, 13, 17, 19, 23].includes(size)) return "Double hashing needs a prime number of slots larger than 7: 11, 13, 17, 19 or 23.";
       return FWS.listProblem(keys, { max: Math.min(size, 12) }) || (fits({ keys, size }, alg.rules) ? "" : "One of these keys never finds an empty slot. Use fewer keys or more slots.");
     },
+    rows: ({ keys }) => keys.length,
     columns: () => [{ label: "Slot" }],
     start: () => ({ full: {}, done: 0, slot: null, previous: {} }),
     next({ full, done }, rules, input) {

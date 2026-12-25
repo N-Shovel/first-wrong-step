@@ -89,6 +89,7 @@
       const bad = cases.findIndex(({ a, b, d }) => !(a >= 1 && b > 1 && d >= 0 && [a, b, d].every(Number.isFinite)));
       return bad < 0 ? "" : `Line ${bad + 1}: a must be at least 1, b more than 1, and d at least 0.`;
     },
+    rows: ({ cases }) => cases.length,
     columns: () => [
       { label: "log_b(a)" },
       { label: "Larger", options: ["log_b(a)", "d", "equal"] },

@@ -79,6 +79,7 @@
       if (keys.length < 3 || keys.length > 15) return `Use 3 to 15 nodes. You have ${keys.length}.`;
       return new Set(keys.map((key) => String(key).toLowerCase())).size === keys.length ? "" : "Give every node a different name.";
     },
+    rows: ({ tree }) => keysOf(tree).length,
     columns: ({ tree }) => [{ label: "Node", options: keysOf(tree) }],
     start: () => ({ seen: [], node: null }),
     next({ seen }, rules, { tree }) {

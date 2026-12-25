@@ -1,0 +1,32 @@
+/* Colours, type and sizes. Change the look here; the other files only use these names. */
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("../assets/fonts/patrick-hand.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Light: an exam paper. Dark: a chalkboard. */
+  --desk: light-dark(#dde4e6, #16221e);
+  --paper: light-dark(#ffffff, #21312b);
+  --squares: light-dark(#e3edf5, #293c35);
+  --line: light-dark(#8b98a3, #7f968b);
+  --text: light-dark(#1b2126, #edf2ec);
+  --quiet: light-dark(#4f5b65, #b7c6bd);
+  --pen: light-dark(#1c3ea8, #f5e08a);
+  --red: light-dark(#bd1e2d, #ff9c90);
+  --red-wash: light-dark(#fdeeee, #40302d);
+  --green: light-dark(#1b7043, #93dda9);
+  --button: light-dark(#1b2126, #edf2ec);
+  --button-text: light-dark(#ffffff, #16221e);
+
+  --print: Cambria, Georgia, "Times New Roman", serif;
+  --plain: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --hand: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
+
+  --page: 72rem;
+  --square: 1.25rem;
+  --cell: 3rem;
+}

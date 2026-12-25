@@ -1,0 +1,40 @@
+/* Layout of each page. */
+.stack { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+.hero { display: grid; gap: 2rem 3.5rem; align-items: center; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 60rem) { .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.hero p { font-size: 1.1rem; }
+.example { margin: 0; display: grid; gap: 0.75rem; }
+
+/* What the marker writes under an answer. */
+.note { border-left: 4px solid var(--red); padding: 0.25rem 0 0.25rem 1.25rem; display: grid; gap: 0.75rem; }
+.note.good { border-color: var(--green); }
+.note h2, .says { font: 1.7rem/1.2 var(--hand); color: var(--red); }
+.note.good h2 { color: var(--green); }
+.note .fix { font-weight: 600; }
+.note ul { padding-left: 1.2rem; }
+
+.groups { display: grid; gap: 2rem 3.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); margin-top: 1rem; }
+.groups ul, .rules { list-style: none; padding: 0; }
+.groups li { border-top: 1px solid var(--line); padding: 0.6rem 0; }
+.groups li a { font: 600 1.15rem var(--print); }
+.groups li p { font-size: 0.95rem; }
+.groups .count { font: 1.15rem var(--hand); color: var(--green); }
+
+.exercise { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+.given-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0; }
+.given-list dt { font-weight: 600; }
+.given-list dd { margin: 0; font: 1.15rem var(--print); }
+
+.rules li { border-top: 1px solid var(--line); padding: 0.75rem 0; display: grid; gap: 0.25rem; }
+.rules .name { font: 1.3rem/1.25 var(--hand); color: var(--red); }
+.rules .elsewhere .name { color: var(--text); }
+
+.choices { border: 0; padding: 0; margin: 0; display: grid; gap: 0.25rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.choices legend { padding: 0; margin-bottom: 0.5rem; }
+.choices label { display: flex; gap: 0.6rem; align-items: center; font-weight: 400; min-height: 2rem; }
+
+.sheet { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+.sheet header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; border-bottom: 2px solid var(--text); padding-bottom: 0.5rem; }
+.sheet .task { display: grid; gap: 0.75rem; break-inside: avoid; grid-template-columns: minmax(0, 1fr); }
+.key table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+.key th, .key td { border: 1px solid var(--line); padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }

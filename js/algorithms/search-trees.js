@@ -67,6 +67,7 @@
 
     make: (rng) => ({ keys: rng.distinct(8, 1, 60) }),
     problemWith: ({ keys }) => FWS.listProblem(keys, { max: 12 }),
+    rows: ({ keys }) => keys.length - 1,
     columns: () => [{ label: "Parent" }, { label: "Side", options: ["left", "right"] }],
     start: ({ keys }) => ({ tree: { [keys[0]]: {} }, order: [keys[0]], place: null, previous: null }),
     next(state, rules, { keys }) {
@@ -224,6 +225,7 @@
       if (remove.length >= keys.length) return "Leave at least one key in the tree.";
       return FWS.listProblem(keys, { max: 12 }) || FWS.listProblem(remove, { min: 1, max: 6 });
     },
+    rows: ({ remove }) => remove.length,
     columns: () => [{ label: "Takes its place" }],
     keysInOrder: inOrder,
     start: ({ keys }) => ({ tree: build(keys), done: 0, previous: null }),

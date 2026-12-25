@@ -57,6 +57,7 @@
       { name: "from", label: "Start at", type: "name" },
     ],
     problemWith: (input) => graphProblem(input, weighted),
+    rows: ({ edges }) => names(edges).length - 1,
     ...alg,
   });
   const nameIn = (edges, typed) => names(edges).find((name) => FWS.same([name], [typed ?? ""]));

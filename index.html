@@ -2,10 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>First Wrong Step</title>
+  <meta name="description" content="Trace an algorithm by hand and see the first step that went wrong, and the wrong rule behind it.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/grid.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/print.css">
+
+  <!-- The engine first, then one file per family of algorithms, then the pages. -->
   <script defer src="js/core/engine.js"></script>
   <script defer src="js/core/explain.js"></script>
   <script defer src="js/core/input.js"></script>
+  <script defer src="js/core/progress.js"></script>
+  <script defer src="js/core/worksheet.js"></script>
+
   <script defer src="js/algorithms/binary-search.js"></script>
   <script defer src="js/algorithms/simple-sorts.js"></script>
   <script defer src="js/algorithms/quick-sort.js"></script>
@@ -16,6 +30,33 @@
   <script defer src="js/algorithms/hashing.js"></script>
   <script defer src="js/algorithms/graphs.js"></script>
   <script defer src="js/algorithms/master-theorem.js"></script>
+
+  <script defer src="js/ui/dom.js"></script>
+  <script defer src="js/ui/store.js"></script>
+  <script defer src="js/ui/figure.js"></script>
+  <script defer src="js/ui/grid.js"></script>
+  <script defer src="js/ui/note.js"></script>
+  <script defer src="js/ui/home.js"></script>
+  <script defer src="js/ui/practice.js"></script>
+  <script defer src="js/ui/mistakes.js"></script>
+  <script defer src="js/ui/teachers.js"></script>
+  <script defer src="js/ui/app.js"></script>
 </head>
-<body></body>
+<body>
+  <header class="top">
+    <a class="skip" href="#main">Skip to the page</a>
+    <a class="name" href="#/">First Wrong Step</a>
+    <nav aria-label="Pages">
+      <a href="#/">Practice</a>
+      <a href="#/mistakes">Wrong rules</a>
+      <a href="#/teachers">For teachers</a>
+    </nav>
+  </header>
+  <main id="main">
+    <noscript><p class="paper">This page needs JavaScript to check your steps.</p></noscript>
+  </main>
+  <footer class="foot quiet">
+    <p>Everything runs in your browser. What you type is not sent anywhere. <a href="https://github.com/N-Shovel/first-wrong-step">Source code</a></p>
+  </footer>
+</body>
 </html>

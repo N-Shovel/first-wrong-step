@@ -79,6 +79,7 @@ FWS.add({
   },
 
   columns: () => [{ label: "low" }, { label: "high" }, { label: "middle" }],
+  figure: ({ list }) => ({ type: "list", list }),
   start: () => ({ low: null, high: null, middle: null }),
   next(state, rules, { list, target }) {
     const base = rules.start === "one" ? 1 : 0;
