@@ -69,3 +69,49 @@ claims("selection-sort", "shifts-instead", ({ rows, index, text, before }) => {
 claims("bst-delete", "takes-right-child", ({ rows, index, before }) => {
   assert.notEqual(before.tree.nodes[rows[index][0]].left, undefined, "the right child has a smaller key below it");
 });
+
+/** Robots that follow two wrong rules at once. Call `check` with each explanation of such a pair. */
+function pairs(alg, check) {
+  for (const a of alg.wrong) for (const b of alg.wrong.slice(alg.wrong.indexOf(a) + 1)) {
+    if (Object.keys(a.rules).some((key) => key in b.rules)) continue;
+    for (let i = 0; i < 40; i++) {
+      const input = alg.make(FWS.rng(`pair ${i}`));
+      const rows = FWS.trace(alg, input, { ...a.rules, ...b.rules }).map((s) => s.row);
+      const result = FWS.check(alg, input, rows, { done: true });
+      for (const cause of result.causes) if (cause.wrong.length === 2) check({ input, rows, text: FWS.explain(alg, input, rows, result, cause) });
+    }
+  }
+}
+
+for (const alg of FWS.algorithms) {
+  test(`${alg.id}: two wrong rules together are explained in words`, () => {
+    pairs(alg, ({ text }) => {
+      assert.doesNotMatch(text, /undefined|NaN|null/);
+      assert.match(text, /[.?!]$/);
+    });
+  });
+}
+
+for (const id of ["linear-probing", "quadratic-probing", "double-hashing"]) {
+  test(`${id}: with two wrong rules, a slot that "already holds" a key really does`, () => {
+    let seen = 0;
+    pairs(FWS.find(id), ({ input, rows, text }) => {
+      const [, key, slot, holds] = text.match(/(?:Insert (\d+): )?Slot (\d+) already holds (\S+)\.$/) ?? [];
+      if (slot === undefined) return;
+      seen++;
+      const index = key === undefined ? rows.length : input.keys.indexOf(Number(key));
+      assert.ok(rows.slice(0, index).some(([s], i) => s === Number(slot) && input.keys[i] === Number(holds)), text);
+    });
+    assert.ok(seen > 5, `only ${seen} cases`);
+  });
+}
+
+test("with two wrong rules, the earlier step is explained first", () => {
+  let later = 0;
+  pairs(FWS.find("binary-search"), ({ text }) => {
+    if (!text.includes("Look ")) return;
+    later++;
+    assert.doesNotMatch(text, /^Look /, "the first wrong step has no label, so it must come first");
+  });
+  assert.ok(later > 5, `only ${later} cases`);
+});

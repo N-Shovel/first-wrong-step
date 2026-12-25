@@ -25,5 +25,5 @@ FWS.ui = {};
     return h("div", { class: "field" }, h("label", { for: control.id }, label), note, control);
   };
 
-  FWS.ui.stepName = (alg, index, input) => (typeof alg.step === "function" ? alg.step(index, input) : `${alg.step} ${index + 1}`);
+  FWS.ui.stepName = FWS.stepName;
 })();

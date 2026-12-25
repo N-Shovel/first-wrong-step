@@ -214,6 +214,8 @@
           const rules = { pick: "total", add: "path", from: "all" };
           const now = candidates(before, input, { ...rules, update: "always" });
           const old = candidates(before, input, { ...rules, update: "never" }).find(({ total }, i) => total > now[i].total);
+          // Beside another wrong rule there may be no longer distance to point at.
+          if (!old) return "You did not look again at a node after you found a second way to it.";
           return `You still count ${old.node} as ${old.total} away, the first way you found. A node you finished after that gives a shorter way.`;
         },
         fix: "Each time you finish a node, check again whether its neighbours can be reached in a shorter way.",
