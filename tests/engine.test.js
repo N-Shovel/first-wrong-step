@@ -1,7 +1,7 @@
 // The diagnosis engine, tested on a toy algorithm: start at a number and keep adding.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const FWS = require("./load.js")();
+const FWS = require("./shared/load.js")();
 
 const toy = {
   id: "toy",

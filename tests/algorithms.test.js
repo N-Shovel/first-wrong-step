@@ -1,7 +1,7 @@
 // The correct version of each algorithm, checked against a separate, simpler method.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const FWS = require("./load.js")();
+const FWS = require("./shared/load.js")();
 
 const RUNS = 300;
 const sorted = (list) => [...list].sort((a, b) => a - b);

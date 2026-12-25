@@ -1,7 +1,7 @@
 // The logic behind the pages: reading people's own problems, remembering wrong rules, worksheets.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const FWS = require("./load.js")();
+const FWS = require("./shared/load.js")();
 
 const rowsOf = (alg, input, rules) => FWS.trace(alg, input, rules).map((s) => s.row);
 

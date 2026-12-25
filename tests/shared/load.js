@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const root = path.join(__dirname, "..");
+const root = path.join(__dirname, "../..");
 
 module.exports = function load() {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
