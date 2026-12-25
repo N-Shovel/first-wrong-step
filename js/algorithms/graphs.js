@@ -165,12 +165,12 @@
     ],
   });
 
-  // ---- Dijkstra. `far` holds the finished nodes and their distances, in the student's order. ----
+  // ---- Dijkstra. `far` holds the distances of the finished nodes, `seen` their order. ----
 
-  function candidates({ far, last }, { edges }, rules) {
+  function candidates({ far, seen }, { edges }, rules) {
     const open = names(edges).filter((name) => far[name] === undefined);
     const list = open.flatMap((node) => {
-      const ways = Object.keys(far).flatMap((via) => around(edges, via).filter(([name]) => name === node).map(([, weight]) => ({
+      const ways = seen.flatMap((via) => around(edges, via).filter(([name]) => name === node).map(([, weight]) => ({
         node, via, weight, total: rules.add === "edge" ? weight : far[via] + weight,
       })));
       if (!ways.length) return [];
@@ -178,6 +178,7 @@
       return [ways.reduce((a, b) => (b[rules.pick] < a[rules.pick] ? b : a))];
     });
     if (rules.from !== "last") return list;
+    const last = seen.at(-1);
     const near = around(edges, last).filter(([name]) => far[name] === undefined)
       .map(([node, weight]) => ({ node, via: last, weight, total: far[last] + weight }));
     return near.length ? near : list;
@@ -224,7 +225,7 @@
         id: "only-from-last",
         rules: { from: "last" },
         name: "You only look at neighbours of the last node.",
-        because: ({ row: [node], before }) => `You went on from ${before.last} to ${node}, without a look at the nodes beside your earlier ones.`,
+        because: ({ row: [node], before }) => `You went on from ${before.seen.at(-1)} to ${node}, without a look at the nodes beside your earlier ones.`,
         fix: "Compare all unfinished nodes that you have a distance for.",
       },
     ],
@@ -236,19 +237,21 @@
       }
     },
     columns: ({ edges }) => [{ label: "Node", options: names(edges) }, { label: "Distance" }],
-    start: ({ from }) => ({ far: { [from]: 0 }, last: from, previous: null }),
+    start: ({ from }) => ({ far: { [from]: 0 }, seen: [from], previous: null }),
     next(state, rules, input) {
       const list = candidates(state, input, rules);
       if (!list.length) return null;
       const { node, total } = list.reduce((a, b) => (b[rules.pick] < a[rules.pick] ? b : a));
-      return { state: { far: { ...state.far, [node]: total }, last: node, previous: state.far }, row: [node, total] };
+      return { state: { far: { ...state.far, [node]: total }, seen: [...state.seen, node], previous: { far: state.far, seen: state.seen } }, row: [node, total] };
     },
     adopt(state, row, { edges }) {
       if (!state.previous) return state;
-      const node = nameIn(edges, row[0]) ?? state.last;
+      const { far, seen } = state.previous;
+      const last = state.seen.at(-1);
+      const node = nameIn(edges, row[0]) ?? last;
       const total = FWS.toNumber(row[1] ?? "");
-      if (state.previous[node] !== undefined) return state;
-      return { ...state, far: { ...state.previous, [node]: typeof total === "number" ? total : state.far[state.last] }, last: node };
+      if (far[node] !== undefined) return state;
+      return { ...state, far: { ...far, [node]: typeof total === "number" ? total : state.far[last] }, seen: [...seen, node] };
     },
     figure: ({ edges, at }, { far }) => ({ type: "graph", edges, at, done: Object.keys(far), notes: far }),
   }, true);

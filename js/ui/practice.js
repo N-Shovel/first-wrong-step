@@ -1,36 +1,31 @@
 // The practice page for one algorithm: the problem, the answer grid, and the marker's note.
 (function () {
   const { h, field, store, stepName } = FWS.ui;
-  const suspects = {}; // Wrong rules still possible after the last problem, per algorithm.
 
   const go = (alg, seed, focus) => { location.hash = `#/${alg.id}/${seed}${focus?.length ? `/${focus.join(",")}` : ""}`; };
   const newSeed = () => String(1000 + Math.floor(Math.random() * 9000));
 
-  /** Keep only the causes that were also possible last time, if any are. */
-  function narrow(alg, result) {
-    if (result.verdict !== "rule") return result;
-    const before = suspects[alg.id];
-    const left = before && result.causes.filter((cause) => cause.wrong.every((wrong) => before.includes(wrong.id)));
-    const causes = left?.length ? left : result.causes;
-    suspects[alg.id] = causes.length > 1 ? causes.flatMap((cause) => cause.wrong.map((wrong) => wrong.id)) : null;
-    return { ...result, causes };
+  /** On a problem picked to tell some wrong rules apart, keep only those, if any fits. */
+  function narrow(result, focus = []) {
+    if (result.verdict !== "rule" || focus.length < 2) return result;
+    const causes = result.causes.filter((cause) => cause.wrong.every((wrong) => focus.includes(wrong.id)));
+    return causes.length ? { ...result, causes } : result;
   }
 
-  function answerForm(alg, input, place) {
+  function answerForm(alg, input, place, focus) {
     const message = h("p", { class: "error", role: "alert" });
     const reply = h("div", { role: "status" });
-    const drawing = h("div", { class: "scroll" });
+    const drawing = h("div", { class: "scroll", tabindex: 0, role: "group", "aria-label": "Drawing" });
     const draw = (state) => {
       const figure = FWS.ui.figure(alg, input, state);
       drawing.hidden = !figure;
       if (figure) drawing.replaceChildren(figure);
     };
-    let clean = true;
-    let solved = false;
-    let last = "";
+    const draft = store.draft(place);
+    let { visit } = draft;
     const grid = FWS.ui.grid({
-      alg, input, values: store.draft(place),
-      onChange: () => { store.saveDraft(place, grid.rows()); message.textContent = ""; },
+      alg, input, values: draft.rows,
+      onChange: () => { store.saveDraft(place, grid.rows(), visit); message.textContent = ""; },
     });
 
     function check(done) {
@@ -51,17 +46,16 @@
         grid.focus(0, 0);
         return;
       }
-      const result = narrow(alg, FWS.check(alg, input, rows, { done }));
+      const result = narrow(FWS.check(alg, input, rows, { done }), focus);
       grid.mark(result, rows.length);
       reply.replaceChildren(FWS.ui.note({ alg, input, rows, result, next: (focus) => go(alg, newSeed(), focus) }));
       // The drawing stops before the first wrong step, so it never gives an answer away.
       draw(result.before ?? FWS.follow(alg, input, rows).state);
 
-      const answer = JSON.stringify(rows);
-      if (!solved && answer !== last) store.saveProgress(FWS.progress.after(store.progress(), alg, input, result, clean));
-      last = answer;
-      if (result.status === "wrong") clean = false;
-      if (result.status === "right") solved = true;
+      const after = FWS.progress.after(store.progress(), alg, input, result, visit);
+      visit = after.visit;
+      store.saveProgress(after.progress);
+      store.saveDraft(place, grid.rows(), visit);
     }
 
     draw();
@@ -98,7 +92,7 @@
     const box = h("input", { autocomplete: "off", spellcheck: "false", required: true });
     return h("form", { class: "fields", onsubmit: (event) => {
       event.preventDefault();
-      go(alg, encodeURIComponent(box.value.trim()));
+      go(alg, encodeURIComponent(box.value.trim().toUpperCase())); // Worksheet codes are in capitals.
     } }, field("Problem number", box, "The number at the top of a problem, or the code on a worksheet."), h("div", {}, h("button", { class: "second" }, "Open")));
   }
 
@@ -120,7 +114,7 @@
             h("h1", { tabindex: "-1" }, alg.title),
             h("p", { class: "quiet" }, own ? "Your own problem" : `Problem ${seed}`),
             h("details", { open: true }, h("summary", {}, "The rules used here"), h("p", {}, alg.how))),
-          answerForm(alg, input, place)),
+          answerForm(alg, input, place, focus)),
         h("section", { class: "paper stack" },
           h("h2", {}, "Another problem"),
           h("div", {}, h("button", { type: "button", class: "second", onclick: () => go(alg, newSeed()) }, "New numbers")),

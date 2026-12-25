@@ -32,12 +32,13 @@ td .mark { font-size: 1.2rem; }
 .answers td.wrong:nth-child(odd)::after { transform: rotate(4deg); border-radius: 55% 45% 44% 56% / 48% 55% 45% 52%; }
 
 .figure { max-width: 100%; height: auto; display: block; }
+.scroll > .figure { min-width: var(--readable); }
 .figure line { stroke: var(--line); stroke-width: 2; }
 .figure circle { fill: var(--paper); stroke: var(--text); stroke-width: 2; }
 .figure .done circle { stroke-width: 4; }
 .figure text { fill: var(--text); font: 600 16px var(--print); text-anchor: middle; dominant-baseline: central; }
 .figure .weight { font-size: 15px; paint-order: stroke; stroke: var(--paper); stroke-width: 6px; }
-.figure .note { font: 18px var(--hand); fill: var(--pen); }
+.figure .note { font: 18px var(--hand); fill: var(--pen); paint-order: stroke; stroke: var(--paper); stroke-width: 6px; }
 .slots { display: flex; flex-wrap: wrap; gap: 0.5rem 0; list-style: none; padding: 0; }
 .slots li { display: grid; justify-items: center; }
 .slots b { display: grid; place-items: center; font: 1.2rem var(--print); width: 2.8rem; height: 2.6rem; border: 1px solid var(--line); margin-left: -1px; background: var(--paper); }

@@ -6,8 +6,8 @@
 
   const sheet = (student, algs, title, withRules) => h("section", { class: "paper sheet" },
     h("header", {}, h("h2", {}, title), h("p", {}, `Name: ${student.name || "______________________________"}`)),
-    algs.map((alg) => {
-      const input = FWS.sheet(student.code, student.number, alg);
+    algs.map((alg, i) => {
+      const input = student.inputs[i];
       const blank = alg.rows?.(input) ?? Math.min(8, input.list.length);
       return h("div", { class: "task" },
         h("h3", {}, alg.title),
@@ -19,8 +19,8 @@
 
   const studentKey = (student, algs) => h("div", { class: "student stack" },
     h("h3", {}, student.name || `Sheet ${student.number}`),
-    algs.map((alg) => {
-      const input = FWS.sheet(student.code, student.number, alg);
+    algs.map((alg, i) => {
+      const input = student.inputs[i];
       const { rows, likely } = FWS.answerKey(alg, input);
       const label = `${alg.title}, ${student.name || `sheet ${student.number}`}`;
       return h("div", { class: "scroll", tabindex: 0, role: "group", "aria-label": label }, h("table", {},
@@ -45,8 +45,10 @@
     const error = h("p", { class: "error", role: "alert" });
     const out = h("div");
 
-    const print = (what) => {
-      document.body.dataset.print = what;
+    /** Printing gives the sheets. The key is only printed when a teacher asks for it. */
+    const printKey = () => {
+      document.body.dataset.print = "key";
+      addEventListener("afterprint", () => delete document.body.dataset.print, { once: true });
       window.print();
     };
 
@@ -61,14 +63,16 @@
         : !cleanCode ? "Write a sheet code, such as CS2A." : "";
       if (error.textContent) return;
       code.value = cleanCode;
-      const students = Array.from({ length: total }, (_, i) => ({ name: list[i] ?? "", number: i + 1, code: cleanCode }));
+      const students = Array.from({ length: total }, (_, i) => ({
+        name: list[i] ?? "", number: i + 1, code: cleanCode, inputs: algs.map((alg) => FWS.sheet(cleanCode, i + 1, alg)),
+      }));
       out.replaceChildren(
         h("section", { class: "paper stack no-print" },
           h("h2", { tabindex: "-1" }, `${total} ${total === 1 ? "sheet" : "sheets"} ready`),
           h("p", {}, "Every student has different numbers. The same code always makes the same sheets, so you can print the key later."),
           h("div", { class: "actions" },
-            h("button", { type: "button", onclick: () => print("sheets") }, "Print the sheets"),
-            h("button", { type: "button", class: "second", onclick: () => print("key") }, "Print the answer key"))),
+            h("button", { type: "button", onclick: () => window.print() }, "Print the sheets"),
+            h("button", { type: "button", class: "second", onclick: printKey }, "Print the answer key"))),
         ...students.map((student) => sheet(student, algs, title.value.trim(), withRules.checked)),
         h("section", { class: "paper key stack" },
           h("h2", {}, `Answer key, code ${cleanCode}`),

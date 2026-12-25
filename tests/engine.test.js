@@ -159,3 +159,19 @@ test("in a chained row only the first wrong cell is marked", () => {
   assert.deepEqual(FWS.check(pair, {}, [[1, 5, 6], [1, 2, 3]]).cells, [1, 2]);
   assert.deepEqual(FWS.check({ ...pair, chained: true }, {}, [[1, 5, 6], [1, 2, 3]]).cells, [1]);
 });
+
+test("the names of the nodes make no difference to a Dijkstra diagnosis", () => {
+  const alg = FWS.find("dijkstra");
+  const digit = Object.fromEntries([..."ABCDEFGH"].map((letter, i) => [letter, String(i + 1)]));
+  for (let i = 0; i < 100; i++) {
+    const input = alg.make(FWS.rng(`names ${i}`));
+    const renamed = { from: digit[input.from], edges: input.edges.map(([a, b, weight]) => [digit[a], digit[b], weight]) };
+    for (const wrong of alg.wrong) {
+      const rows = FWS.trace(alg, input, wrong.rules).map((s) => s.row);
+      const ids = (result) => [result.status, result.verdict, result.causes.map((c) => c.wrong.map((w) => w.id))];
+      assert.deepEqual(
+        ids(FWS.check(alg, renamed, rows.map(([node, total]) => [digit[node], total]), { done: true })),
+        ids(FWS.check(alg, input, rows, { done: true })), `${wrong.id}, problem ${i}`);
+    }
+  }
+});

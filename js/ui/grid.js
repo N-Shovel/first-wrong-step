@@ -51,7 +51,10 @@
     function clearMark(index) {
       const { cells, side, mark } = lines[index];
       mark.replaceChildren();
-      cells.forEach((cell) => cell.classList.remove("wrong"));
+      cells.forEach((cell) => {
+        cell.classList.remove("wrong");
+        cell.firstElementChild.removeAttribute("aria-invalid");
+      });
       side.replaceChildren();
       if (!isList || locked) return;
       side.append(h("button", { type: "button", onclick: () => copyAbove(index), "aria-label": `copy row above into ${stepName(alg, index, input)}` }, "copy row above"));
@@ -65,7 +68,8 @@
     }
 
     function changed(index) {
-      clearMark(index);
+      // The rows below were checked against this one, so their marks no longer count.
+      for (let i = index; i < lines.length; i++) clearMark(i);
       const full = lines.length >= (fixed ?? FWS.MAX_STEPS);
       if (!full && rowAt(lines.length - 1).some(Boolean)) addLine();
       onChange();
@@ -88,8 +92,8 @@
       if (column < 0 || event.ctrlKey || event.metaKey || event.altKey) return;
       const { key, target } = event;
       const isMenu = target.tagName === "SELECT";
-      const atStart = !isMenu && target.selectionStart === 0;
-      const atEnd = !isMenu && target.selectionEnd === target.value.length;
+      const atStart = isMenu || target.selectionStart === 0;
+      const atEnd = isMenu || target.selectionEnd === target.value.length;
       const last = boxes(line).length - 1;
       const moved =
         (key === "ArrowUp" && !isMenu && go(line - 1, column)) ||
@@ -98,14 +102,15 @@
         (key === "ArrowRight" && atEnd && go(line, column + 1)) ||
         (key === " " && !isMenu && (column < last ? go(line, column + 1) : go(line + 1, 0))) ||
         (key === "Enter" && !isMenu && go(line + 1, 0));
-      if (moved || (key === " " && !isMenu)) event.preventDefault();
+      if (moved || (isMenu ? ["ArrowLeft", "ArrowRight"].includes(key) : key === " ")) event.preventDefault();
     });
-    // Pasting "3, 1, 2" fills three boxes. A new line goes to the next row.
+    // Pasting "3, 1, 2" fills three boxes, or three rows if there is one column. A new line goes to the next row.
     body.addEventListener("paste", (event) => {
       const [line, column] = find(event.target);
-      const pasted = event.clipboardData.getData("text").trim().split(/\r?\n/).map((text) => text.split(/[\s,;]+/).filter(Boolean));
+      let pasted = event.clipboardData.getData("text").trim().split(/\r?\n/).map((text) => text.split(/[\s,;]+/).filter(Boolean));
       if (column < 0 || (pasted.length === 1 && pasted[0].length < 2)) return;
       event.preventDefault();
+      if (columns.length === 1) pasted = pasted.flat().map((value) => [value]);
       pasted.forEach((values, down) => {
         if (!lines[line + down]) return;
         boxes(line + down).slice(down ? 0 : column).forEach((box, i) => { if (values[i] !== undefined) box.value = values[i]; });
@@ -145,7 +150,10 @@
           lines[i].mark.className = `mark ${tone}`;
           lines[i].mark.replaceChildren(h("span", { "aria-hidden": "true" }, sign), h("span", { class: "hidden-text" }, `${meaning}: `));
           lines[i].side.replaceChildren(h("span", { class: `mark ${tone}`, "aria-hidden": "true" }, note ?? ""));
-          if (kind === "first") (result.cells.length ? result.cells : lines[i].cells.map((_, c) => c)).forEach((c) => lines[i].cells[c].classList.add("wrong"));
+          if (kind === "first") (result.cells.length ? result.cells : lines[i].cells.map((_, c) => c)).forEach((c) => {
+            lines[i].cells[c].classList.add("wrong");
+            if (!locked) lines[i].cells[c].firstElementChild.setAttribute("aria-invalid", "true");
+          });
         }
       },
     };

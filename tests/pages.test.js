@@ -59,8 +59,8 @@ test("problems that can't be used are refused with a reason", () => {
 // ---- Progress ----
 
 const sort = FWS.find("selection-sort");
-const attempt = (progress, input, rows, clean = true) =>
-  FWS.progress.after(progress, sort, input, FWS.check(sort, input, rows, { done: true }), clean);
+const attempt = (progress, input, rows, visit) =>
+  FWS.progress.after(progress, sort, input, FWS.check(sort, input, rows, { done: true }), FWS.progress.visit(visit)).progress;
 const shifting = sort.wrong.find((w) => w.id === "shifts-instead");
 
 test("a wrong rule is remembered, and forgotten after two clean problems that would have shown it", () => {
@@ -73,7 +73,7 @@ test("a wrong rule is remembered, and forgotten after two clean problems that wo
   for (let i = 0; i < 3; i++) progress = attempt(progress, easy, rowsOf(sort, easy));
   assert.equal(FWS.progress.open(progress).length, 1);
 
-  progress = attempt(progress, first, rowsOf(sort, first), false); // Right only after a correction.
+  progress = attempt(progress, first, rowsOf(sort, first), { clean: false }); // Right only after a correction.
   progress = attempt(progress, first, rowsOf(sort, first));
   assert.equal(FWS.progress.open(progress).length, 1, "one clean problem is not enough");
   progress = attempt(progress, first, rowsOf(sort, first));
@@ -84,11 +84,32 @@ test("a wrong rule is remembered, and forgotten after two clean problems that wo
 test("nothing is remembered while two wrong rules are still possible, or after a slip", () => {
   const two = { list: [2, 1, 3, 4, 5, 6] };
   const result = { status: "wrong", verdict: "rule", causes: sort.wrong.slice(0, 2).map((w) => ({ wrong: [w] })) };
-  assert.deepEqual(FWS.progress.after(FWS.progress.empty(), sort, two, result, true), FWS.progress.empty());
-  assert.deepEqual(FWS.progress.after(FWS.progress.empty(), sort, two, { ...result, verdict: "slip", causes: [{ wrong: [shifting] }] }, true), FWS.progress.empty());
+  assert.deepEqual(FWS.progress.after(FWS.progress.empty(), sort, two, result, FWS.progress.visit()).progress, FWS.progress.empty());
+  assert.deepEqual(FWS.progress.after(FWS.progress.empty(), sort, two, { ...result, verdict: "slip", causes: [{ wrong: [shifting] }] }, FWS.progress.visit()).progress, FWS.progress.empty());
+});
+
+test("one problem counts once, however often it is checked", () => {
+  const input = FWS.problem(sort, FWS.rng("a"), ["shifts-instead"]);
+  let progress = FWS.progress.empty();
+  let visit = FWS.progress.visit();
+  const check = (rows, done = true) => ({ progress, visit } = FWS.progress.after(progress, sort, input, FWS.check(sort, input, rows, { done }), visit));
+  const reload = () => { visit = FWS.progress.visit(JSON.parse(JSON.stringify(visit))); };
+
+  const wrong = rowsOf(sort, input, shifting.rules);
+  for (let n = 1; n <= wrong.length; n++) check(wrong.slice(0, n), false);
+  reload();
+  check(wrong);
+  assert.equal(FWS.progress.open(progress)[0].times, 1, "one mistake, checked after every row");
+
+  for (let i = 0; i < 3; i++) { check(rowsOf(sort, input)); reload(); }
+  assert.equal(FWS.progress.solved(progress, sort), 1);
+  assert.equal(FWS.progress.open(progress)[0].clean, 0, "a corrected answer never counts as clean, also after a reload");
 });
 
 test("damaged or outdated saved progress is ignored", () => {
+  for (const damaged of [null, 3, [], { rules: 5 }, { clean: "x" }]) assert.deepEqual(FWS.progress.visit(damaged), FWS.progress.visit());
+  for (const entry of [null, 4, "x", {}, { times: "a", clean: 0 }])
+    assert.deepEqual(FWS.progress.open(FWS.progress.read(JSON.stringify({ rules: { "selection-sort/shifts-instead": entry } }))), []);
   for (const text of [null, "", "nope", "[]", "3", '{"rules":5}', '{"rules":{"gone/rule":{"times":2,"clean":0}},"solved":{"gone":1}}'])
     assert.deepEqual(FWS.progress.open(FWS.progress.read(text)), []);
   const saved = attempt(FWS.progress.empty(), { list: [4, 2, 5, 1] }, [[1, 4, 2, 5], [1, 2, 4, 5], [1, 2, 4, 5]]);

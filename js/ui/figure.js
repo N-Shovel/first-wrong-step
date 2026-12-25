@@ -8,7 +8,8 @@
     note !== undefined && svg("text", { class: "note", x: x + 28, y: y - 20 }, String(note)));
 
   const frame = (width, height, label, ...parts) =>
-    svg("svg", { class: "figure", viewBox: `0 0 ${width} ${height}`, width, height, role: "img", "aria-label": label }, ...parts);
+    // It may shrink on a phone, but not so far that the numbers can't be read.
+    svg("svg", { class: "figure", viewBox: `0 0 ${width} ${height}`, width, height, style: `--readable: ${width * 0.8}px`, role: "img", "aria-label": label }, ...parts);
 
   function drawTree({ root, tree, done = [] }) {
     const at = {};
