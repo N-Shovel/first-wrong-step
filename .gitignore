@@ -1,0 +1,5 @@
+PROGRESS.local.md
+.claude/
+node_modules/
+tools/vendor/
+*.log
