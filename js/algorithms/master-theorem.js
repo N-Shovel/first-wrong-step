@@ -5,13 +5,15 @@
   const textOf = ({ a, b, d }) => `T(n) = ${a === 1 ? "" : a}T(n/${b}) + ${powerOf(d)}`;
 
   function solve({ a, b, d }, rules) {
-    let e = round(Math.log(a) / Math.log(b));
-    if (rules.exponent === "flipped" && e !== 0) e = round(1 / e);
-    if (rules.exponent === "divided") e = round(a / b);
-    const equal = e === d;
-    const first = rules.compare === "larger" ? e > d : e < d;
+    // Compare first and round last: log_2(3) is a little more than 1.58.
+    let exact = Math.log(a) / Math.log(b);
+    if (rules.exponent === "flipped" && a !== 1) exact = Math.log(b) / Math.log(a);
+    if (rules.exponent === "divided") exact = a / b;
+    const e = round(exact);
+    const equal = Math.abs(exact - d) < 1e-9;
+    const first = rules.compare === "larger" ? exact > d : exact < d;
     const bigger = equal ? "equal" : first ? "log_b(a)" : "d";
-    const power = rules.power === "sum" ? round(e + d) : first ? e : d;
+    const power = rules.power === "sum" ? round(e + d) : first === (rules.power === "larger") ? e : d;
     const log = { equal, always: true, never: false }[rules.log];
     return [e, bigger, power, log ? "yes" : "no"];
   }
@@ -26,7 +28,7 @@
     step: (index, { cases }) => (cases[index] ? textOf(cases[index]) : "?"),
     fields: [{ name: "cases", label: "Recurrences, each as a, b, d (one per line)", type: "cases" }],
 
-    rules: { exponent: "log", compare: "larger", power: "one", log: "equal" },
+    rules: { exponent: "log", compare: "larger", power: "larger", log: "equal" },
     wrong: [
       {
         id: "log-upside-down",
@@ -44,10 +46,17 @@
       },
       {
         id: "takes-smaller",
-        rules: { compare: "smaller" },
+        rules: { power: "smaller" },
         name: "You take the smaller exponent.",
         because: ({ row: [e], input, index }) => `You compared ${e} with ${input.cases[index].d} and kept the smaller one.`,
         fix: "The part that grows faster decides, so the larger exponent wins.",
+      },
+      {
+        id: "compares-the-wrong-way",
+        rules: { compare: "smaller" },
+        name: "You call the smaller exponent the larger one.",
+        because: ({ row: [e], input, index }) => `You compared ${e} with ${input.cases[index].d} and picked the wrong one as larger.`,
+        fix: "Compare the two numbers again. The larger one decides the answer.",
       },
       {
         id: "adds-exponents",
@@ -86,7 +95,9 @@
     },
     problemWith({ cases }) {
       if (!cases.length || cases.length > 8) return "Write 1 to 8 recurrences.";
-      const bad = cases.findIndex(({ a, b, d }) => !(a >= 1 && b > 1 && d >= 0 && [a, b, d].every(Number.isFinite)));
+      const unread = cases.findIndex(({ a, b, d }) => ![a, b, d].every(Number.isFinite));
+      if (unread >= 0) return `Line ${unread + 1}: type three numbers for a, b and d, such as 2, 2, 1.`;
+      const bad = cases.findIndex(({ a, b, d }) => !(a >= 1 && b > 1 && d >= 0));
       return bad < 0 ? "" : `Line ${bad + 1}: a must be at least 1, b more than 1, and d at least 0.`;
     },
     rows: ({ cases }) => cases.length,

@@ -66,6 +66,17 @@ claims("selection-sort", "shifts-instead", ({ rows, index, text, before }) => {
   assert.deepEqual(others.match(/\d+/g).map(Number), rows[index].filter((value, i) => i > index && value !== before.list[i]));
 });
 
+claims("bubble-sort", "largest-straight-to-end", ({ rows, index, text, before }) => {
+  const changed = rows[index].filter((value, i) => value !== before.list[i]);
+  assert.match(text, changed.length ? new RegExp(`^Only ${FWS.words(changed)} moved`) : /you changed nothing/);
+});
+
+claims("quick-sort", "slides-pivot-in", ({ rows, index, text, before, input }) => {
+  const now = index ? rows[index - 1].slice(0, -1) : input.list;
+  const pivot = Number(text.match(/^You slid (\d+)/)[1]);
+  assert.ok(now.indexOf(pivot) > rows[index].indexOf(pivot), "the pivot moved to the left");
+});
+
 claims("bst-delete", "takes-right-child", ({ rows, index, before }) => {
   assert.notEqual(before.tree.nodes[rows[index][0]].left, undefined, "the right child has a smaller key below it");
 });

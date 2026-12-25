@@ -7,11 +7,11 @@
    * that it alone can explain, and leaves the right answer out, so the student can still fix it.
    */
   FWS.explain = function (alg, input, rows, result, cause) {
-    if (result.status === "stopped-early") return "With this rule there is nothing left to do here, so you stopped too soon.";
-    const right = FWS.follow(alg, input, rows);
-    const seen = FWS.follow(alg, input, rows, cause.rules);
+    if (result.status === "stopped-early") return "With this rule there is no next step here, so you stopped too soon.";
+    const right = FWS.follow(alg, input, rows, result.base);
+    const seen = FWS.follow(alg, input, rows, { ...result.base, ...cause.rules });
     const found = cause.wrong.flatMap((wrong) => {
-      const others = Object.assign({}, ...cause.wrong.filter((other) => other !== wrong).map((other) => other.rules));
+      const others = Object.assign({ ...result.base }, ...cause.wrong.filter((other) => other !== wrong).map((other) => other.rules));
       const without = FWS.follow(alg, input, rows, others);
       const index = right.fits.findIndex((fit, i) => !fit && seen.fits[i] && !without.fits[i]);
       if (index < 0) return [];

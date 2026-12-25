@@ -39,8 +39,6 @@
     return [...out, ...a, ...b];
   }
 
-  const changed = ({ before, row }) => FWS.words(row.filter((value, i) => value !== before.list[i]));
-
   FWS.add({
     id: "merge-sort",
     title: "Merge sort",
@@ -77,7 +75,7 @@
         id: "descending",
         rules: { take: "largest" },
         name: "You sort from largest to smallest.",
-        because: (c) => `This merge put the larger number first, so ${changed(c) || "nothing"} changed place.`,
+        because: () => "This merge took the larger number first.",
         fix: "This exercise sorts from smallest to largest.",
       },
       {
@@ -93,7 +91,7 @@
         kind: "convention",
         rules: { order: "levels" },
         name: "You write several merges in one row.",
-        because: (c) => `${changed(c) || "More than one part"} changed in one row, and that takes more than one merge.`,
+        because: () => "You did all merges of the same level in one row. Some books write it like this.",
         fix: "Write one row for each merge.",
       },
       {

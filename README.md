@@ -8,10 +8,11 @@ Trace an algorithm by hand, one step per row. The page finds the first step that
 
 ## What it does
 
-- **Names the wrong rule.** "71 mod 7 = 1. You divided by the 7 keys, not the 11 slots." It knows 97 wrong rules in 19 algorithms.
+- **Names the wrong rule.** "71 mod 7 = 1. You divided by the 7 keys, not the 11 slots." It knows 103 wrong rules in 19 algorithms.
 - **Marks a mistake once.** Later steps are checked against the student's own previous row, so steps that follow correctly from a mistake are not marked wrong.
-- **Knows that books differ.** 17 of the 97 are other correct versions, such as rounding the middle up. They are reported as "not the version used here".
+- **Knows that books differ.** 23 of the 103 are other correct versions, such as rounding the middle up or counting from 1. They are reported as "not the version used here".
 - **Doesn't guess.** One odd step among right ones is called a slip. If several wrong rules fit, it says so and offers one more problem that tells them apart. If nothing fits, it says that too.
+- **Tells typing from thinking.** A number that is not in the list, a missing row or a start node written as a step gets its own message, not a wrong rule.
 - **Checks homework numbers.** Students can type their own problem. The page shows one step at most, never the whole solution.
 - **Prints worksheets.** Every student gets different numbers. The answer key lists what each wrong rule would write.
 
@@ -37,15 +38,16 @@ To check an answer, the engine runs every wrong rule beside the student, always 
 | `index.html` | The page shell and the list of scripts, in order |
 | `js/core/engine.js` | Tracing, diagnosis, choosing problems, random numbers |
 | `js/core/explain.js` | Turns a diagnosis into a sentence |
-| `js/core/input.js` | Reads typed problems |
+| `js/core/input.js` | Reads typed problems and typed rows |
 | `js/core/progress.js` | Which wrong rules a student still has |
 | `js/core/worksheet.js` | Sheets and answer keys |
 | `js/algorithms/` | One file per family of algorithms: steps, wrong rules, wording |
 | `js/ui/` | One file per page or part: `home`, `practice`, `mistakes`, `teachers`, `grid`, `note`, `figure` |
 | `css/tokens.css` | Every colour, font and size. Start here to change the look |
 | `css/base.css`, `grid.css`, `pages.css`, `print.css` | Text and buttons, the answer grid, page layouts, paper |
-| `tests/` | Tests for Node. `tests/shared/robots.js` holds the robot students |
+| `tests/` | Tests for Node. `tests/shared/robots.js` holds the robot students, `students.test.js` the things real people type |
 | `tools/check-pages.js` | Opens every page in Chrome and checks it |
+| `tools/visits.js` | The visits it makes: a student or a teacher using the pages from start to end |
 | `docs/DESIGN.md` | Why it works this way, and its limits |
 
 ## Add a wrong rule or an algorithm
@@ -61,6 +63,8 @@ To check an answer, the engine runs every wrong rule beside the student, always 
 | `columns` | The boxes in a row. `list: true` marks list positions, `options` lists the choices |
 | `start`, `next` | The first state, and one step under the given rules (`null` when finished) |
 | `adopt` | The state after the student's row, so that later steps follow from it |
+| `repeats` (optional) | Whether a row writes a node that was already done |
+| `alsoRight` (optional) | Other right ways to carry on after a mistake |
 
 The robot students test it without further work: each wrong rule must be found, right answers must never be corrected, and slips must land on the right step.
 

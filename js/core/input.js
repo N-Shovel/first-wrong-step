@@ -1,7 +1,7 @@
 // Reads and checks numbers that people type in for their own problems.
 (function () {
   /** "7, 2 9" becomes [7, 2, 9]. Anything that is not a whole number stays as text. */
-  FWS.readList = (text) => String(text).split(/[\s,;]+/).filter(Boolean).map(FWS.toNumber);
+  FWS.readList = (text) => String(text).split(/[\s,;()[\]{}]+/).filter(Boolean).map(FWS.toNumber);
 
   /** Returns what is wrong with a list, or "" if it can be used. */
   FWS.listProblem = function (list, { min = 3, max = 10, low = 0, high = 999 } = {}) {
@@ -18,6 +18,30 @@
     const typed = FWS.toNumber(cells[i] ?? "");
     return typeof typed === "number" ? typed : value;
   });
+
+  /** One typed cell of the answer grid, and why it can't be meant, if so. */
+  FWS.readCell = function (column, typed) {
+    const cell = typed.trim().replace(/^(-?\d+),(\d+)$/, "$1.$2");
+    if (column.orNothing && ["nothing", "none", "-"].includes(cell.toLowerCase())) return { cell: "nothing", problem: "" };
+    const known = column.options ? column.options.some((option) => FWS.same([option], [cell])) : Number.isFinite(Number(cell));
+    return { cell, problem: known ? "" : column.options ? `There is no ${column.label.toLowerCase()} "${cell}" here.` : `"${cell}" is not a number.` };
+  };
+
+  /** A whole typed row. `at` is the box with the problem. */
+  FWS.readRow = function (alg, input, index, row) {
+    const columns = alg.columns(input, index);
+    const read = columns.map((column, i) => FWS.readCell(column, row[i] ?? ""));
+    const cells = read.map(({ cell }) => cell);
+    const odd = read.findIndex(({ problem }) => problem);
+    if (odd >= 0) return { cells, problem: read[odd].problem, at: odd };
+    // Every step of a sort keeps the same numbers, so another number is a copying mistake.
+    const list = cells.filter((_, i) => columns[i].list).map(Number);
+    const strange = list.findIndex((value) => !input.list.includes(value));
+    if (strange >= 0) return { cells, problem: `${list[strange]} is not in the list.`, at: strange };
+    const twice = list.findIndex((value, i) => list.indexOf(value) !== i);
+    if (twice >= 0) return { cells, problem: `${list[twice]} is there twice, and ${FWS.words(input.list.filter((value) => !list.includes(value)))} is missing.`, at: twice };
+    return { cells, problem: "", at: 0 };
+  };
 
   FWS.listColumns = (list) => list.map((_, i) => ({ label: String(i), list: true }));
   FWS.words = (list, joiner = "and") =>

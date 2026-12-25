@@ -6,7 +6,7 @@
   .top, .foot, .skip, .no-print, .answers .side:last-child { display: none !important; }
   .paper { background: none; max-width: none; margin: 0; padding: 0; }
   .sheet { break-after: page; }
-  .key tr { break-inside: avoid; }
+  .key tr, .key .scroll { break-inside: avoid; }
   .key h2, .key h3, .key thead { break-after: avoid; }
   .scroll { overflow: visible; }
   .answers td { height: 2.3rem; background: none; }

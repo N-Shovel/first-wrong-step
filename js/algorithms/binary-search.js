@@ -4,7 +4,7 @@ FWS.add({
   title: "Binary search",
   group: "Searching",
   blurb: "Halve a sorted list until you find the number.",
-  how: "Positions count from 0. The middle is (low + high) / 2, rounded down. If the middle is too small, low moves to middle + 1. If it is too big, high moves to middle - 1. Write low, high and middle for each look.",
+  how: "Positions count from 0. The middle is (low + high) / 2, rounded down. If the middle is too small, low moves to middle + 1. If it is too big, high moves to middle - 1. Stop when the middle holds the number, or when low is larger than high. Write low, high and middle for each look.",
   step: "Look",
   fields: [
     { name: "list", label: "Sorted list", type: "list" },
@@ -33,7 +33,7 @@ FWS.add({
       name: "You keep the wrong half.",
       because: ({ before, input }) =>
         `Position ${before.middle} holds ${input.list[before.middle]}, and you are looking for ${input.target}. You went the other way.`,
-      fix: "If the middle is too small, everything to its left is too small as well. Go right.",
+      fix: "If the middle is too small, go right. If it is too big, go left.",
     },
     {
       id: "middle-forgets-low",

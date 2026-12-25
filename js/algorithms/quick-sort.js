@@ -41,14 +41,15 @@
     step: "Partition",
     fields: [{ name: "list", label: "List", type: "list" }],
 
-    rules: { pivot: "last", finish: "swap", order: "left" },
+    rules: { pivot: "last", finish: "swap", order: "left", count: "zero" },
     wrong: [
       {
         id: "copies-in-order",
+        kind: "convention",
         rules: { finish: "copy" },
         name: "You copy the numbers into a small group and a large group, in their old order.",
-        because: ({ row }) => `The numbers after ${row[row.at(-1)]} kept their old order. Swapping usually mixes them.`,
-        fix: "Partitioning happens inside the list, by swapping. The larger numbers can change order.",
+        because: ({ row }) => `The numbers after ${row[row.at(-1)]} kept their old order. Swapping usually mixes them. Some books copy like this.`,
+        fix: "This exercise swaps inside the list, so the larger numbers can change order.",
       },
       {
         id: "leaves-pivot-at-end",
@@ -68,7 +69,7 @@
         id: "slides-pivot-in",
         rules: { finish: "insert" },
         name: "You slide the pivot in and push the larger numbers along.",
-        because: ({ row }) => `The numbers after ${row[row.at(-1)]} all moved one place right. A swap moves only one of them.`,
+        because: ({ row }) => `You slid ${row[row.at(-1)]} in front of the larger numbers. A swap exchanges it with only the first of them.`,
         fix: "Swap the pivot with the first larger number. The other larger numbers stay where they are.",
       },
       {
@@ -95,6 +96,14 @@
         because: ({ row }) => `This step places ${row[row.at(-1)]}, from the right part. The list still ends up sorted.`,
         fix: "This exercise finishes the left part first.",
       },
+      {
+        id: "pivot-from-one",
+        kind: "convention",
+        rules: { count: "one" },
+        name: "You count positions from 1.",
+        because: ({ row, before }) => `The list has ${before.list.length} numbers, and you count the place of ${row[row.at(-1) - 1]} as ${row.at(-1)}. Some books do this.`,
+        fix: "This exercise counts positions from 0.",
+      },
     ],
 
     make: (rng) => ({ list: rng.distinct(7, 1, 40) }),
@@ -116,9 +125,11 @@
       const split = todo.shift();
       const list = [...state.list];
       const at = partition(list, ...split, rules);
-      return { state: { list, split, at, todo }, row: [...list, at] };
+      return { state: { list, split, at, todo }, row: [...list, rules.count === "one" ? at + 1 : at] };
     },
     adopt(state, row) {
+      // With the right list, a wrong position is only a wrong position.
+      if (FWS.same(row.slice(0, -1), state.list)) return state;
       const typed = FWS.toNumber(row.at(-1));
       const [low, high] = state.split ?? [0, -1];
       const at = Number.isInteger(typed) && typed >= low && typed <= high ? typed : state.at;

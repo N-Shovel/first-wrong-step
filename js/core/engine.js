@@ -54,17 +54,46 @@ globalThis.FWS = globalThis.FWS || {};
     );
   }
 
+  const misses = (fits) => fits.flatMap((fit, i) => (fit ? [] : [i]));
+
+  /** The right rules, or another right way to carry on after a mistake (`alsoRight`) if that fits better. */
+  function followRight(alg, input, rows) {
+    const ways = [{}, ...(alg.alsoRight ?? [])].map((rules) => ({ rules, ...follow(alg, input, rows, rules) }));
+    return ways.reduce((a, b) => (misses(b.fits).length < misses(a.fits).length ? b : a));
+  }
+
+  /** If the rows are right except that steps where nothing moves have no row: which steps those are. */
+  function skippedSteps(alg, input, rows) {
+    const skipped = [];
+    let at = 0;
+    let above = input.list ?? [];
+    for (const [i, { row }] of trace(alg, input).entries()) {
+      if (at === rows.length) break;
+      if (same(row, rows[at])) at++;
+      else if (same(row, above)) skipped.push(i);
+      else return [];
+      above = row;
+    }
+    return at === rows.length ? skipped : [];
+  }
+
   /**
    * Check a student's rows.
    * status: right, so-far, stopped-early or wrong.
-   * verdict (when wrong): rule, slip, mixed or unknown.
+   * verdict (when wrong):
+   *   rule     one wrong rule, or two together, explain every wrong step
+   *   mixed    a wrong rule explains the first wrong step and more, but not all of them
+   *   slip     one wrong step among right ones
+   *   repeat   the first wrong step is a node that was already done
+   *   skipped  the rows are right, but steps where nothing moves are missing
+   *   unknown  none of these
    */
   function check(alg, input, rows, { done = false } = {}) {
-    const right = follow(alg, input, rows);
-    const wrongSteps = right.fits.flatMap((fit, i) => (fit ? [] : [i]));
+    const right = followRight(alg, input, rows);
+    const wrongSteps = misses(right.fits);
     const singles = alg.wrong.map((w) => ({ wrong: [w], rules: w.rules }));
     const judge = (option) => {
-      const seen = follow(alg, input, rows, option.rules);
+      const seen = follow(alg, input, rows, { ...right.rules, ...option.rules });
       return {
         ...option,
         explained: wrongSteps.filter((i) => seen.fits[i]),
@@ -85,6 +114,8 @@ globalThis.FWS = globalThis.FWS || {};
     const first = wrongSteps[0];
     const expected = right.steps[first] ? right.steps[first].row : null;
     const cells = expected ? expected.flatMap((cell, i) => (clean(cell) === clean(rows[first][i]) ? [] : [i])) : [];
+    const answer = trace(alg, input);
+    const matchesAnswer = (row, i) => !!answer[i] && same(row, answer[i].row);
     const base = {
       status: "wrong",
       first,
@@ -93,13 +124,26 @@ globalThis.FWS = globalThis.FWS || {};
       // In a chained row each cell follows from the ones before it, so only the first one is to blame.
       cells: alg.chained ? cells.slice(0, 1) : cells,
       carried: rows.length - 1 - first - (wrongSteps.length - 1),
+      // Whether the later right steps equal the right answer, or only follow from the student's own row.
+      matches: rows.every((row, i) => i <= first || wrongSteps.includes(i) || matchesAnswer(row, i)),
       before: right.before[first],
+      base: right.rules,
       unexplained: [],
     };
+    const repeats = (i) => !!alg.repeats?.(right.before[i], rows[i], input);
+    if (repeats(first)) return { ...base, verdict: "repeat", causes: [], unexplained: wrongSteps.filter((i) => !repeats(i)) };
+
     const fitsAll = (j) => !j.against && j.explained.length === wrongSteps.length;
     const judged = singles.map(judge);
 
     let causes = judged.filter(fitsAll);
+    if (!causes.length) {
+      const skipped = skippedSteps(alg, input, rows);
+      if (skipped.length) return { ...base, verdict: "skipped", causes, skipped };
+      // All other rows match the right answer, so the student carried on from there and not from this row.
+      if (wrongSteps.length > 1 && rows.every((row, i) => i === first || matchesAnswer(row, i)))
+        return { ...base, verdict: "slip", wrongSteps: [first], carried: rows.length - 1 - first, matches: true, causes: judged.filter((j) => j.explained[0] === first).map(cause) };
+    }
     // Two rules at once need at least two wrong steps as evidence, or almost anything would fit.
     if (!causes.length && wrongSteps.length > 1) causes = pairs(alg.wrong).map(judge).filter(fitsAll);
     // A finished student stopped here on purpose, so prefer the rules that also stop here.
@@ -111,9 +155,10 @@ globalThis.FWS = globalThis.FWS || {};
       return { ...base, verdict: "slip", causes: judged.filter((j) => j.explained.length).map(cause) };
     }
 
-    const most = Math.max(0, ...judged.filter((j) => !j.against).map((j) => j.explained.length));
+    const partly = judged.filter((j) => !j.against && j.explained[0] === first);
+    const most = Math.max(0, ...partly.map((j) => j.explained.length));
     if (most > 1) {
-      const best = judged.filter((j) => !j.against && j.explained.length === most);
+      const best = partly.filter((j) => j.explained.length === most);
       const unexplained = wrongSteps.filter((i) => !best[0].explained.includes(i));
       return { ...base, verdict: "mixed", causes: best.map(cause), unexplained };
     }

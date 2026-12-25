@@ -15,13 +15,14 @@
     "size-minus": (key, i, size) => i * second(key, size),
   };
 
-  function findSlot(full, key, { divide, jump, crash, wrap }, { keys, size }) {
-    const home = key % (divide === "keys" ? keys.length : size);
+  function findSlot(full, key, { divide, jump, crash, wrap, count }, { keys, size }) {
+    const low = count === "one" ? 1 : 0;
+    const home = (key % (divide === "keys" ? keys.length : size)) + low;
     if (crash === "ignore" || full[home] === undefined) return home;
-    if (crash === "first-free") return Array.from({ length: size }, (_, i) => i).find((slot) => full[slot] === undefined);
+    if (crash === "first-free") return Array.from({ length: size }, (_, i) => i + low).find((slot) => full[slot] === undefined);
     for (let i = 1; i <= size * 2; i++) {
-      const place = (crash === "forget-home" ? 0 : home) + jumps[jump](key, i, size);
-      const slot = wrap === "never" ? place : ((place % size) + size) % size;
+      const place = (crash === "forget-home" ? low : home) + jumps[jump](key, i, size);
+      const slot = wrap === "never" ? place : ((((place - low) % size) + size) % size) + low;
       if (full[slot] === undefined) return slot;
     }
     return undefined;
@@ -40,7 +41,7 @@
     rules: { crash: "ignore" },
     name: "You put two keys in the same slot.",
     because: ({ row: [slot], before }) => `Slot ${slot} already holds ${before.full[slot]}.`,
-    fix: "One slot holds one key. When it is taken, look for the next slot.",
+    fix: "One slot holds one key. When it is taken, keep looking until a slot is empty.",
   };
   const FIRST_FREE = {
     id: "first-free-slot",
@@ -54,6 +55,15 @@
     rules: { jump: "linear" },
     name: "You move one slot at a time. That is linear probing.",
     because: ({ row: [slot], input, index }) => `The home slot of ${input.keys[index]} was taken, and you went along one slot at a time to ${slot}.`,
+  };
+
+  const FROM_ONE = {
+    id: "counts-from-one",
+    kind: "convention",
+    rules: { count: "one" },
+    name: "You count slots from 1.",
+    because: ({ input }) => `Your slots run from 1 to ${input.size}. Some books do this.`,
+    fix: "This exercise counts slots from 0, so the remainder is the home slot itself.",
   };
 
   const table = (alg) => FWS.add({
@@ -111,10 +121,11 @@
     title: "Hashing: linear probing",
     blurb: "When a slot is taken, try the next one.",
     how: "The home slot is the key mod the number of slots. If it is taken, try the next slot, then the next. After the last slot, continue at slot 0. Slots count from 0. Write the slot where each key ends up.",
-    rules: { divide: "size", jump: "linear", crash: "probe", wrap: "around" },
+    rules: { divide: "size", jump: "linear", crash: "probe", wrap: "around", count: "zero" },
     wrong: [
       DIVIDES_BY_KEYS,
       IGNORES_CRASH,
+      FROM_ONE,
       FIRST_FREE,
       {
         id: "no-wrap",
@@ -135,7 +146,7 @@
         kind: "convention",
         rules: { jump: "left" },
         name: "You look to the left after a collision.",
-        because: ({ row: [slot], input, index }) => `The home slot of ${input.keys[index]} was taken, and you went down to ${slot}. Some books do this.`,
+        because: ({ row: [slot], input, index }) => `The home slot of ${input.keys[index]} was taken, and you went left, to slot ${slot}. Some books do this.`,
         fix: "This exercise looks to the right.",
       },
     ],
@@ -146,10 +157,11 @@
     title: "Hashing: quadratic probing",
     blurb: "When a slot is taken, jump 1, 4, then 9 slots.",
     how: "The home slot is the key mod the number of slots. If it is taken, try home + 1, then home + 4, then home + 9, always counted from the home slot. Take the result mod the number of slots. Slots count from 0. Write the slot where each key ends up.",
-    rules: { divide: "size", jump: "squares", crash: "probe", wrap: "around" },
+    rules: { divide: "size", jump: "squares", crash: "probe", wrap: "around", count: "zero" },
     wrong: [
       DIVIDES_BY_KEYS,
       IGNORES_CRASH,
+      FROM_ONE,
       { ...ONLY_LINEAR, fix: "The jumps are 1, 4 and 9 slots from the home slot." },
       {
         id: "adds-squares-up",
@@ -182,10 +194,11 @@
     primeSize: true,
     blurb: "A second hash decides how far to jump.",
     how: "The home slot is the key mod the number of slots. The jump is 7 - (key mod 7). If the home slot is taken, move ahead by the jump, again and again, until a slot is empty. Take the result mod the number of slots. Slots count from 0. Write the slot where each key ends up.",
-    rules: { divide: "size", jump: "second", crash: "probe", wrap: "around" },
+    rules: { divide: "size", jump: "second", crash: "probe", wrap: "around", count: "zero" },
     wrong: [
       DIVIDES_BY_KEYS,
       IGNORES_CRASH,
+      FROM_ONE,
       { ...ONLY_LINEAR, fix: "Move by the jump of this key: 7 - (key mod 7)." },
       {
         id: "jump-is-remainder",

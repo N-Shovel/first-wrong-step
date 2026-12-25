@@ -46,16 +46,25 @@
         grid.focus(0, 0);
         return;
       }
-      const result = narrow(FWS.check(alg, input, rows, { done }), focus);
-      grid.mark(result, rows.length);
-      reply.replaceChildren(FWS.ui.note({ alg, input, rows, result, next: (focus) => go(alg, newSeed(), focus) }));
-      // The drawing stops before the first wrong step, so it never gives an answer away.
-      draw(result.before ?? FWS.follow(alg, input, rows).state);
+      const read = rows.map((row, i) => FWS.readRow(alg, input, i, row));
+      const odd = read.findIndex(({ problem }) => problem);
+      if (odd >= 0) {
+        message.textContent = `${stepName(alg, odd, input)}: ${read[odd].problem} Check what you typed.`;
+        grid.focus(odd, read[odd].at);
+        return;
+      }
+      rows = read.map(({ cells }) => cells);
 
+      const result = narrow(FWS.check(alg, input, rows, { done }), focus);
       const after = FWS.progress.after(store.progress(), alg, input, result, visit);
       visit = after.visit;
       store.saveProgress(after.progress);
       store.saveDraft(place, grid.rows(), visit);
+
+      grid.mark(result, rows.length);
+      reply.replaceChildren(FWS.ui.note({ alg, input, rows, result, cleared: after.cleared, next: (ids) => go(alg, newSeed(), ids) }));
+      // The drawing stops before the first wrong step, so it never gives an answer away.
+      draw(result.before ?? FWS.follow(alg, input, rows).state);
     }
 
     draw();

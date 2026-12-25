@@ -12,7 +12,10 @@
   width: var(--cell); min-width: 100%; height: 2.7rem; min-height: 0; border: 0; border-radius: 0; background: transparent; padding: 0 0.2rem;
 }
 .answers td select option { font: 1rem var(--plain); background: var(--paper); color: var(--text); }
-.answers.few { --cell: 7rem; }
+.answers.few { --cell: 6rem; }
+.answers.few td select { font-size: 1.25rem; }
+/* With four wide columns there is no room for words beside the row. The mark in front stays. */
+.answers.few td.side:nth-child(6) .mark { display: none; }
 .written { display: grid; place-items: center; }
 
 /* The last cell of a row: the mark, or a button that copies the row above. */
@@ -45,6 +48,8 @@ td .mark { font-size: 1.2rem; }
 .slots small { color: var(--quiet); }
 
 @media (max-width: 40rem) {
+  /* The names of the steps stay in sight while the row scrolls sideways. */
+  .answers tbody th { position: sticky; left: -0.25rem; z-index: 2; background: var(--paper); }
   .answers { --cell: 2.5rem; }
   .answers.few { --cell: 5.6rem; }
   .answers td.side .mark { display: none; }

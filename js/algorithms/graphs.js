@@ -1,9 +1,11 @@
 // Breadth-first search, depth-first search and Dijkstra on undirected graphs.
 (function () {
-  const names = (edges) => [...new Set(edges.flatMap(([a, b]) => [a, b]))].sort();
+  /** Alphabetical, and nodes named by numbers from small to large. */
+  const inOrder = new Intl.Collator("en", { numeric: true }).compare;
+  const names = (edges) => [...new Set(edges.flatMap(([a, b]) => [a, b]))].sort(inOrder);
   /** Neighbours of a node as [name, weight], in alphabetical order. */
   const around = (edges, node) =>
-    edges.flatMap(([a, b, weight]) => (a === node ? [[b, weight]] : b === node ? [[a, weight]] : [])).sort(([a], [b]) => (a < b ? -1 : 1));
+    edges.flatMap(([a, b, weight]) => (a === node ? [[b, weight]] : b === node ? [[a, weight]] : [])).sort(([a], [b]) => inOrder(a, b));
 
   function reached(edges, from) {
     const seen = [from];
@@ -58,6 +60,7 @@
     ],
     problemWith: (input) => graphProblem(input, weighted),
     rows: ({ edges }) => names(edges).length - 1,
+    repeats: ({ seen }, row, { edges }) => seen.includes(nameIn(edges, row[0])),
     ...alg,
   });
   const nameIn = (edges, typed) => names(edges).find((name) => FWS.same([name], [typed ?? ""]));
@@ -69,14 +72,14 @@
     kind: "convention",
     rules: { pick: "last" },
     name: "You take the neighbours in reverse alphabetical order.",
-    because: ({ row: [node] }) => `You took ${node} although a neighbour with an earlier letter was free. The search itself is fine.`,
+    because: ({ row: [node] }) => `You took ${node} although a neighbour with an earlier letter was free. Some books do this.`,
     fix: "This exercise takes neighbours in alphabetical order.",
   };
   const ANY_LETTER = {
     id: "next-letter-anywhere",
     rules: { from: "anywhere" },
     name: "You take the earliest letter next to any visited node.",
-    because: ({ row: [node] }) => `${node} is the earliest letter you could reach, but it is not the turn of the node beside it.`,
+    because: ({ row: [node] }) => `You went on to ${node}, but it is not the turn of the node beside it.`,
   };
 
   const search = (alg) => graph({
@@ -89,7 +92,7 @@
       const open = seen.filter((node) => free(node).length);
       if (!open.length) return null;
       let choices;
-      if (rules.from === "anywhere") choices = [...new Set(open.flatMap(free))].sort();
+      if (rules.from === "anywhere") choices = [...new Set(open.flatMap(free))].sort(inOrder);
       else if (rules.from === "level") choices = byDistance(edges, from).filter((name) => !seen.includes(name));
       else if (rules.from === "start-again") choices = free(free(seen.at(-1)).length ? seen.at(-1) : open[0]);
       else choices = free(rules.from === "oldest" ? open[0] : open.at(-1));
@@ -99,7 +102,8 @@
     adopt(state, row, { edges }) {
       const node = nameIn(edges, row[0]);
       const before = state.seen.slice(0, -1);
-      return node === undefined || before.includes(node) || !before.length ? state : { seen: [...before, node] };
+      if (node === undefined || !before.length) return state;
+      return { seen: before.includes(node) ? before : [...before, node] };
     },
     figure: ({ edges, at }, { seen }) => ({ type: "graph", edges, at, done: seen }),
     ...alg,
@@ -109,7 +113,7 @@
   function byDistance(edges, from) {
     const seen = [from];
     for (let level = [from]; level.length; seen.push(...level))
-      level = [...new Set(level.flatMap((node) => around(edges, node).map(([name]) => name)))].filter((name) => !seen.includes(name)).sort();
+      level = [...new Set(level.flatMap((node) => around(edges, node).map(([name]) => name)))].filter((name) => !seen.includes(name)).sort(inOrder);
     return seen;
   }
 
@@ -189,7 +193,7 @@
     title: "Dijkstra's shortest paths",
     chained: true,
     blurb: "Finish the nearest node, then update its neighbours.",
-    how: "The start node is finished with distance 0. In each step, finish the unfinished node with the smallest total distance from the start, then see if it gives its neighbours a shorter way. If two nodes tie, take the earlier letter. Write each node as you finish it, with its total distance.",
+    how: "The start node is finished with distance 0. In each step, finish the unfinished node with the smallest total distance from the start, then see if it gives its neighbours a shorter way. If two nodes tie, take the earlier letter. Write each node as you finish it, with its total distance, but not the start node.",
     step: "Step",
     rules: { pick: "total", add: "path", update: "always", from: "all" },
     wrong: [
@@ -250,7 +254,7 @@
       const last = state.seen.at(-1);
       const node = nameIn(edges, row[0]) ?? last;
       const total = FWS.toNumber(row[1] ?? "");
-      if (far[node] !== undefined) return state;
+      if (far[node] !== undefined) return { ...state, far, seen };
       return { ...state, far: { ...far, [node]: typeof total === "number" ? total : state.far[last] }, seen: [...seen, node] };
     },
     figure: ({ edges, at }, { far }) => ({ type: "graph", edges, at, done: Object.keys(far), notes: far }),

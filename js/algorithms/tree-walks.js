@@ -70,7 +70,9 @@
     how: `For every node, the order is ${words}. A side means that whole branch, walked in the same way. Write the nodes in the order they are visited.`,
     step: "Visit",
     fields: [{ name: "tree", label: "Tree, level by level, with - for an empty place", type: "tree" }],
-    rules: { visit, first: "left" },
+    rules: { visit, first: "left", missed: "back" },
+    // After a forgotten node, a student can go back for it at once or carry on and add it at the end.
+    alsoRight: [{ missed: "later" }],
     wrong: wrong.map((w) => ({ ...w, fix: `The order is ${words}, and the same again inside every branch.` })),
     make: (rng) => ({ tree: randomTree(rng) }),
     problemWith({ tree }) {
@@ -82,14 +84,18 @@
     rows: ({ tree }) => keysOf(tree).length,
     columns: ({ tree }) => [{ label: "Node", options: keysOf(tree) }],
     start: () => ({ seen: [], node: null }),
-    next({ seen }, rules, { tree }) {
-      const node = order(tree, rules.visit, rules.first).find((key) => !seen.includes(key));
+    repeats: ({ seen }, row) => seen.some((key) => FWS.same([key], [row[0]])),
+    next({ seen, node: last }, rules, { tree }) {
+      const all = order(tree, rules.visit, rules.first);
+      const open = all.filter((key) => !seen.includes(key));
+      const node = (rules.missed === "later" && open.find((key) => all.indexOf(key) > all.indexOf(last))) || open[0];
       return node === undefined ? null : { state: { seen: [...seen, node], node }, row: [node] };
     },
     adopt(state, row, { tree }) {
       const node = keysOf(tree).find((key) => FWS.same([key], [row[0] ?? ""]));
       const before = state.seen.slice(0, -1);
-      return node === undefined || before.includes(node) ? state : { seen: [...before, node], node };
+      if (node === undefined) return state;
+      return before.includes(node) ? { seen: before, node: before.at(-1) } : { seen: [...before, node], node };
     },
     figure: ({ tree }, { seen }) => ({ type: "tree", root: tree.key, tree: asMap(tree), done: seen }),
   });

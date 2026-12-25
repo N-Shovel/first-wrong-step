@@ -7,6 +7,7 @@
     first: ["bad", "✗", "First wrong step", "first wrong step"],
     again: ["bad", "✗", "Same mistake again", "same mistake"],
     wrong: ["bad", "✗", "Another wrong step", "another mistake"],
+    missing: ["bad", "✗", "A row is missing before this one", "a row is missing here"],
   };
 
   /**
@@ -142,10 +143,13 @@
       mark(result, count) {
         for (let i = 0; i < lines.length; i++) {
           clearMark(i);
-          if (i >= count) continue;
+          // Below a missing row, every row is one place too high, so marks would say nothing.
+          const missing = result.verdict === "skipped";
+          if (i >= (missing ? result.first + 1 : count)) continue;
           const wrong = result.wrongSteps?.includes(i);
-          const explained = ["rule", "mixed"].includes(result.verdict) && !result.unexplained.includes(i);
-          const kind = !wrong ? (result.status === "wrong" && i > result.first ? "follows" : "right") : i === result.first ? "first" : explained ? "again" : "wrong";
+          const explained = ["rule", "mixed", "repeat"].includes(result.verdict) && !result.unexplained.includes(i);
+          const kind = wrong ? (missing ? "missing" : i === result.first ? "first" : explained ? "again" : "wrong")
+            : result.status === "wrong" && i > result.first && !result.matches ? "follows" : "right";
           const [tone, sign, meaning, note] = MARKS[kind];
           lines[i].mark.className = `mark ${tone}`;
           lines[i].mark.replaceChildren(h("span", { "aria-hidden": "true" }, sign), h("span", { class: "hidden-text" }, `${meaning}: `));

@@ -45,7 +45,7 @@
         id: "first-larger-child",
         rules: { child: "first" },
         name: "You swap with the first child that is larger, not the largest one.",
-        because: () => "You swapped with the left child although the right child was larger.",
+        because: () => "You swapped with the left child without comparing it with the right one.",
         fix: "Compare both children first, and swap with the larger one.",
       },
       {

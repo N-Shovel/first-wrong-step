@@ -14,7 +14,8 @@
         withRules && h("p", {}, alg.how),
         FWS.ui.given(alg, input), FWS.ui.figure(alg, input),
         FWS.ui.grid({ alg, input, blank, locked: true }).el,
-        h("p", { class: "quiet" }, `Problem ${FWS.sheetSeed(student.code, student.number)}`));
+        !alg.rows && h("p", { class: "quiet" }, "You may not need every row."),
+        h("p", { class: "quiet" }, `Problem ${FWS.sheetSeed(student.code, student.number)}${student.name && ` for ${student.name}`}`));
     }));
 
   const studentKey = (student, algs) => h("div", { class: "student stack" },
@@ -41,7 +42,7 @@
     const code = h("input", { autocomplete: "off", maxlength: 12, spellcheck: "false" });
     code.value = newCode();
     const withRules = h("input", { type: "checkbox", checked: true, id: "with-rules" });
-    const boxes = FWS.algorithms.map((alg) => [alg, h("input", { type: "checkbox", id: `pick-${alg.id}`, checked: alg.id === "quick-sort" })]);
+    const boxes = FWS.algorithms.map((alg) => [alg, h("input", { type: "checkbox", id: `pick-${alg.id}` })]);
     const error = h("p", { class: "error", role: "alert" });
     const out = h("div");
 
@@ -68,7 +69,7 @@
       }));
       out.replaceChildren(
         h("section", { class: "paper stack no-print" },
-          h("h2", { tabindex: "-1" }, `${total} ${total === 1 ? "sheet" : "sheets"} ready`),
+          h("h2", { tabindex: "-1" }, `Sheets for ${total} ${total === 1 ? "student is" : "students are"} ready`),
           h("p", {}, "Every student has different numbers. The same code always makes the same sheets, so you can print the key later."),
           h("div", { class: "actions" },
             h("button", { type: "button", onclick: () => window.print() }, "Print the sheets"),
@@ -76,7 +77,7 @@
         ...students.map((student) => sheet(student, algs, title.value.trim(), withRules.checked)),
         h("section", { class: "paper key stack" },
           h("h2", {}, `Answer key, code ${cleanCode}`),
-          h("p", {}, "The last column shows what each wrong rule writes at the first step where it goes wrong. The sentence beside it is the one a student sees on the practice page."),
+          h("p", {}, "The last column shows what each wrong rule writes at the first step where it goes wrong. Later rows may be right for the row above them. To check those, open the problem by its code on the practice page and type the answer in."),
           students.map((student) => studentKey(student, algs))));
       out.querySelector("h2").focus();
     }

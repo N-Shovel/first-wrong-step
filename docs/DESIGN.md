@@ -12,11 +12,15 @@ Not a goal: solving homework. The page never shows a whole solution. It shows on
 
 1. Follow the student's rows with the right rules. After each row, take over the student's row as the new state. Rows that don't fit are the wrong steps.
 2. Do the same with every wrong rule. A wrong rule fits if it explains every wrong step and contradicts no right one.
-3. If none fits and there are two or more wrong steps, try pairs of wrong rules that change different things.
-4. Otherwise decide between:
+3. If the first wrong step is a node that was already done, say that and stop. No wrong rule is needed.
+4. If no single rule fits, look for two harmless reasons: a missing row where nothing moved, or one odd row while all others match the right answer.
+5. If there are still two or more wrong steps, try pairs of wrong rules that change different things.
+6. Otherwise decide between:
    - **slip:** one wrong step among right ones
-   - **mixed:** one wrong rule explains two or more wrong steps, and something else explains the rest
+   - **mixed:** one wrong rule explains the first wrong step and at least one more, and something else explains the rest
    - **unknown:** nothing fits
+
+Typing mistakes are caught before all this: a word where a number belongs, a node that is not in the drawing, or a number that is missing from the list or there twice.
 
 If several wrong rules fit, all are named. The next problem is then picked so that each of them leads to a different answer.
 
@@ -37,4 +41,5 @@ If several wrong rules fit, all are named. The next problem is then picked so th
 - It knows the mistakes listed in `js/algorithms/`. They come from general teaching knowledge and the study linked in the README, not from data on real students here.
 - With one wrong step, a slip and a wrong rule can look alike. It then names what the step looks like, or asks for more steps.
 - The two-rule search only runs with two or more wrong steps. With less, almost any pair would fit.
+- A node that was forgotten and added later counts as one mistake in the tree walks. In BFS, DFS and Dijkstra it can count as more than one, because the steps after it change.
 - Books differ. The rules shown at the top of each page are the ones that count.

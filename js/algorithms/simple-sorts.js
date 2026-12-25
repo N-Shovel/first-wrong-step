@@ -18,7 +18,7 @@
   };
   const moved = (before, row) => FWS.words(row.filter((value, i) => value !== before[i]));
 
-  /** What the three sorts share. Each one supplies pass(list, passNumber, rules). */
+  /** What the three sorts share. Each one supplies pass(list, passNumber, rules, quiet): `quiet` if the last pass moved nothing. */
   const sort = (alg) => FWS.add({
     group: "Sorting",
     step: "Pass",
@@ -26,11 +26,11 @@
     make: (rng) => ({ list: rng.distinct(6, 1, 40) }),
     problemWith: ({ list }) => FWS.listProblem(list),
     columns: ({ list }) => FWS.listColumns(list),
-    start: ({ list }) => ({ list, passes: 0 }),
+    start: ({ list }) => ({ list, passes: 0, was: [] }),
     next(state, rules) {
       if (state.passes >= state.list.length - 1) return null;
-      const list = alg.pass(state.list, state.passes, rules);
-      return list && { state: { list, passes: state.passes + 1 }, row: list };
+      const list = alg.pass(state.list, state.passes, rules, FWS.same(state.was, state.list));
+      return list && { state: { list, passes: state.passes + 1, was: state.list }, row: list };
     },
     adopt: (state, row) => ({ ...state, list: FWS.takeList(row, state.list) }),
     ...alg,
@@ -40,7 +40,7 @@
     id: "descending",
     rules: { way: "down" },
     name: "You sort from largest to smallest.",
-    because: ({ row }) => `Your step moves the larger numbers toward the front: ${row.join(", ")}.`,
+    because: () => "You put larger numbers before smaller ones.",
     fix: "This exercise sorts from smallest to largest.",
   };
 
@@ -48,7 +48,7 @@
     id: "selection-sort",
     title: "Selection sort",
     blurb: "Find the smallest number left and swap it to the front.",
-    how: "In each pass, find the smallest number in the unsorted part and swap it with the first unsorted number. Write the whole list after each pass.",
+    how: "In each pass, find the smallest number in the unsorted part and swap it with the first unsorted number. Do one pass fewer than there are numbers. Write the whole list after each pass, even if nothing moved.",
     rules: { way: "up", exchange: "swap", side: "front" },
     wrong: [
       {
@@ -72,7 +72,7 @@
         kind: "convention",
         rules: { side: "back" },
         name: "You move the largest number to the back.",
-        because: ({ row }) => `Your pass puts ${row.at(-1)} at the end of the list. Some books sort this way.`,
+        because: () => "You filled the list from the back, with the largest number first. Some books sort this way.",
         fix: "This exercise moves the smallest number to the front.",
       },
     ],
@@ -93,7 +93,7 @@
     id: "insertion-sort",
     title: "Insertion sort",
     blurb: "Take the next number and slide it into the sorted part.",
-    how: "The first number starts as the sorted part. In each pass, take the next number and move it left past every larger number. Write the whole list after each pass.",
+    how: "The first number starts as the sorted part. In each pass, take the next number and move it left past every larger number. Write the whole list after each pass, even if nothing moved.",
     rules: { way: "up", exchange: "shift", take: "next" },
     wrong: [
       {
@@ -134,7 +134,7 @@
     id: "bubble-sort",
     title: "Bubble sort",
     blurb: "Compare neighbours and let the largest rise to the end.",
-    how: "In each pass, go from left to right and swap two neighbours whenever the left one is larger. Do one pass fewer than there are numbers, even if the list looks sorted. Write the whole list after each pass.",
+    how: "In each pass, go through the whole list from left to right and swap two neighbours whenever the left one is larger. Do one pass fewer than there are numbers, even if the list looks sorted. Write the whole list after each pass.",
     rules: { way: "up", swaps: "all", from: "left", stop: "never" },
     wrong: [
       {
@@ -142,20 +142,23 @@
         rules: { swaps: "first" },
         name: "You stop the pass after the first swap.",
         because: ({ before, row }) => `Only ${moved(before.list, row) || "one pair"} moved in the whole pass.`,
-        fix: "Keep comparing neighbours until you reach the end of the unsorted part.",
+        fix: "Keep comparing neighbours until you reach the end of the list.",
       },
       {
         id: "separate-pairs",
         rules: { swaps: "pairs" },
         name: "You compare separate pairs, so no number is carried along.",
-        because: () => "You compared the 1st with the 2nd, then the 3rd with the 4th, and skipped the 2nd with the 3rd.",
+        because: () => "You compared the 1st with the 2nd, and skipped the 2nd with the 3rd.",
         fix: "Move one place at a time: 1st and 2nd, 2nd and 3rd, 3rd and 4th.",
       },
       {
         id: "largest-straight-to-end",
         rules: { swaps: "largest" },
         name: "You swap the largest number straight to the end. That is selection sort.",
-        because: ({ before, row }) => `Only ${moved(before.list, row) || "the largest number"} moved, and the numbers between them did not.`,
+        because({ before, row }) {
+          const names = moved(before.list, row);
+          return names ? `Only ${names} moved. The numbers between them did not.` : "The largest number left was already in place, and you changed nothing.";
+        },
         fix: "Only neighbours swap, so the numbers in between each move one place left.",
       },
       descending,
@@ -164,7 +167,7 @@
         kind: "convention",
         rules: { from: "right" },
         name: "You go from right to left.",
-        because: ({ row, index }) => `Your pass brings ${row[index]} to the front part instead of a large number to the end. Some books do this.`,
+        because: () => "You started at the right end, so the small numbers reach their place first. Some books do this.",
         fix: "This exercise goes from left to right.",
       },
       {
@@ -175,17 +178,24 @@
         because: () => "Real programs often do this, and it saves time.",
         fix: "This exercise writes every pass, even when nothing changes.",
       },
+      {
+        id: "stops-after-quiet-pass",
+        kind: "convention",
+        rules: { stop: "quiet" },
+        name: "You stop after a pass without swaps.",
+        because: () => "Real programs often do this, and it saves time.",
+        fix: "This exercise writes every pass, even when nothing changes.",
+      },
     ],
-    pass(list, passes, { way, swaps, from, stop }) {
+    pass(list, passes, { way, swaps, from, stop }, quiet) {
       const wrongOrder = (a, b) => (way === "up" ? a > b : a < b);
       if (stop === "sorted" && !list.some((value, i) => i && wrongOrder(list[i - 1], value))) return null;
+      if (stop === "quiet" && quiet) return null;
       const end = list.length - 1;
       if (swaps === "largest") return swap(list, best(list, 0, end - passes, way === "up"), end - passes);
       let out = list;
-      const places = from === "left"
-        ? Array.from({ length: end - passes }, (_, i) => i)
-        : Array.from({ length: end - passes }, (_, i) => end - 1 - i);
-      for (const i of places) {
+      for (let step = 0; step < end; step++) {
+        const i = from === "left" ? step : end - 1 - step;
         if (swaps === "pairs" && i % 2) continue;
         if (!wrongOrder(out[i], out[i + 1])) continue;
         out = swap(out, i, i + 1);

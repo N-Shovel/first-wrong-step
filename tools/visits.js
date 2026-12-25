@@ -17,12 +17,13 @@ module.exports = ({ home, answer }) => ({
     assert.match(await note(page).innerText(), /You leave the pivot at the end/);
     await page.goto(`${home}#/mistakes`);
     assert.match(await page.locator(".rules").first().innerText(), /You leave the pivot at the end/);
-    for (let i = 0; i < 2; i++) {
+    for (const clears of [false, true]) {
       await page.goto(`${home}#/mistakes`);
       await page.getByRole("link", { name: "Practise quick sort" }).first().click();
       await page.waitForSelector(".exercise");
       await answer(page);
       assert.match(await note(page).innerText(), /^All correct\./);
+      assert.equal((await note(page).innerText()).includes("off your list now"), clears);
     }
     await page.goto(`${home}#/mistakes`);
     assert.match(await page.locator("main").innerText(), /Nothing here yet/);
@@ -58,8 +59,14 @@ module.exports = ({ home, answer }) => ({
   },
   "worksheets print one page per student, without controls": async (page) => {
     await page.goto(`${home}#/teachers`);
+    await page.getByRole("button", { name: "Make the sheets" }).click();
+    assert.match(await page.locator("form .error").innerText(), /Pick at least one algorithm/);
+    await page.getByLabel("Quick sort").check();
+    await page.getByLabel("Search tree: insert").check();
     await page.getByLabel("Student names").fill("Ana\nBen\n\nCara");
     await page.getByRole("button", { name: "Make the sheets" }).click();
+    assert.match(await page.locator("main").innerText(), /Sheets for 3 students are ready/);
+    assert.equal(await page.getByText("for Ben").count(), 2, "every problem carries the name, also on a second page");
     assert.equal(await page.locator(".sheet").count(), 3);
     assert.match(await page.locator(".sheet").nth(1).innerText(), /Name: Ben/);
     await page.evaluate(() => { window.print = () => {}; });
@@ -173,6 +180,43 @@ module.exports = ({ home, answer }) => ({
       box.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
     });
     assert.deepEqual(await page.locator(".answers input").evaluateAll((boxes) => boxes.slice(0, 4).map((box) => box.value)), ["D", "B", "A", "C"]);
+  },
+  "typing mistakes are named, not marked": async (page) => {
+    await page.goto(`${home}#/bfs/7718`);
+    await page.locator(".answers input").first().fill("Z");
+    await page.getByRole("button", { name: "Check so far" }).click();
+    assert.match(await page.locator(".exercise .error").innerText(), /^Visit 1: There is no node "Z" here\./);
+    assert.equal(await note(page).count(), 0);
+    assert.equal(await page.evaluate(() => document.activeElement.value), "Z");
+  },
+  "the start node as a step is explained": async (page) => {
+    await page.goto(`${home}#/bfs/7718`);
+    const right = await page.evaluate(() => FWS.trace(FWS.find("bfs"), FWS.problem(FWS.find("bfs"), FWS.rng("7718"))).map((s) => s.row[0]));
+    const boxes = page.locator(".answers input");
+    for (const [i, node] of ["A", ...right.slice(0, -1)].entries()) await boxes.nth(i).fill(node);
+    await page.getByRole("button", { name: "Check so far" }).click();
+    assert.match(await note(page).innerText(), /You wrote the start node as a step\./);
+    assert.doesNotMatch(await note(page).innerText(), /depth-first|another mistake/i);
+  },
+  "a missing row is explained": async (page) => {
+    await page.goto(`${home}#/merge-sort/7538`);
+    const rows = await page.evaluate(() => FWS.trace(FWS.find("merge-sort"), FWS.problem(FWS.find("merge-sort"), FWS.rng("7538"))).map((s) => s.row));
+    await page.locator(".answers tbody:last-child input").first().focus();
+    for (const row of rows.slice(1)) await page.keyboard.type(`${row.join(" ")} `);
+    await page.getByRole("button", { name: "I'm finished" }).click();
+    assert.match(await note(page).innerText(), /^A row is missing/);
+    assert.equal(await page.locator(".answers th .mark.bad").count(), 1);
+  },
+  "every answer box is in sight on a laptop": async (page) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const id of await page.goto(`${home}#/`).then(() => page.evaluate(() => FWS.algorithms.map((alg) => alg.id)))) {
+      await page.goto(`${home}#/${id}/2020`);
+      const hidden = await page.evaluate(() => {
+        const scroll = document.querySelector(".exercise .answers").closest(".scroll").getBoundingClientRect();
+        return [...document.querySelectorAll(".exercise .answers :is(input, select)")].filter((box) => box.getBoundingClientRect().right > scroll.right + 1).length;
+      });
+      assert.equal(hidden, 0, `${id}: ${hidden} boxes are cut off`);
+    }
   },
   "a drawing stays readable on a small phone": async (page) => {
     await page.setViewportSize({ width: 320, height: 640 });

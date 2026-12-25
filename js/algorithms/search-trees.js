@@ -226,7 +226,7 @@
       return FWS.listProblem(keys, { max: 12 }) || FWS.listProblem(remove, { min: 1, max: 6 });
     },
     rows: ({ remove }) => remove.length,
-    columns: () => [{ label: "Takes its place" }],
+    columns: () => [{ label: "Takes its place", orNothing: true }],
     keysInOrder: inOrder,
     start: ({ keys }) => ({ tree: build(keys), done: 0, previous: null }),
     next(state, rules, { remove }) {
