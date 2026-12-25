@@ -54,7 +54,7 @@
       cells.forEach((cell) => cell.classList.remove("wrong"));
       side.replaceChildren();
       if (!isList || locked) return;
-      side.append(h("button", { type: "button", onclick: () => copyAbove(index), "aria-label": `Copy the row above into ${stepName(alg, index, input)}` }, "copy row above"));
+      side.append(h("button", { type: "button", onclick: () => copyAbove(index), "aria-label": `copy row above into ${stepName(alg, index, input)}` }, "copy row above"));
     }
 
     function copyAbove(index) {

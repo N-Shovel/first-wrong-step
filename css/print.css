@@ -3,11 +3,12 @@
   :root { color-scheme: light; }
   @page { margin: 14mm; }
   html { background: none; font-size: 10.5pt; }
-  .top, .foot, .skip, .no-print, .answers .side { display: none !important; }
+  .top, .foot, .skip, .no-print, .answers .side:last-child { display: none !important; }
   .paper { background: none; max-width: none; margin: 0; padding: 0; }
   .sheet { break-after: page; }
-  .key .student { break-inside: avoid; }
+  .key tr { break-inside: avoid; }
+  .key h2, .key h3 { break-after: avoid; }
   .scroll { overflow: visible; }
-  .answers td, .answers td input { height: 2.3rem; }
+  .answers td { height: 2.3rem; background: none; }
   body[data-print="sheets"] .key, body[data-print="key"] .sheet { display: none; }
 }

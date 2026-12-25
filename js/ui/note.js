@@ -6,7 +6,7 @@
     const columns = alg.columns(input, index);
     if (columns.length === 1) return String(row[0]);
     const list = row.filter((_, i) => columns[i].list);
-    const rest = row.flatMap((cell, i) => (columns[i].list ? [] : [`${columns[i].label} ${cell}`]));
+    const rest = row.flatMap((cell, i) => (columns[i].list ? [] : [`${columns[i].label.toLowerCase()} ${cell}`]));
     return [list.join(", "), rest.join(", ")].filter(Boolean).join("; ");
   };
 

@@ -22,8 +22,9 @@
     algs.map((alg) => {
       const input = FWS.sheet(student.code, student.number, alg);
       const { rows, likely } = FWS.answerKey(alg, input);
-      return h("div", { class: "scroll" }, h("table", {},
-        h("caption", { class: "hidden-text" }, `${alg.title}, ${student.name || `sheet ${student.number}`}`),
+      const label = `${alg.title}, ${student.name || `sheet ${student.number}`}`;
+      return h("div", { class: "scroll", tabindex: 0, role: "group", "aria-label": label }, h("table", {},
+        h("caption", { class: "hidden-text" }, label),
         h("thead", {}, h("tr", {}, [alg.title, "Right answer", "If you see this instead"].map((text) => h("th", { scope: "col" }, text)))),
         h("tbody", {}, Array.from({ length: Math.max(rows.length, ...likely.map(({ index }) => index + 1)) }, (_, i) => h("tr", {},
           h("th", { scope: "row" }, stepName(alg, i, input)),
@@ -71,7 +72,7 @@
         ...students.map((student) => sheet(student, algs, title.value.trim(), withRules.checked)),
         h("section", { class: "paper key stack" },
           h("h2", {}, `Answer key, code ${cleanCode}`),
-          h("p", {}, "The last column shows what each wrong rule writes at the first step where it goes wrong."),
+          h("p", {}, "The last column shows what each wrong rule writes at the first step where it goes wrong. The sentence beside it is the one a student sees on the practice page."),
           students.map((student) => studentKey(student, algs))));
       out.querySelector("h2").focus();
     }
