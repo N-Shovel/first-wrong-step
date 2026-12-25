@@ -59,14 +59,14 @@
         id: "min-heap",
         rules: { type: "min" },
         name: "You build a min heap.",
-        because: () => "You moved the smaller number up.",
+        because: () => "You kept the smaller number on top.",
         fix: "In a max heap the larger number goes up, and the largest ends at position 0.",
       },
       {
         id: "starts-at-the-top",
         rules: { order: "first-first" },
         name: "You start at the top.",
-        because: ({ row }) => `Your first step already fixes position 0: ${row.join(", ")}.`,
+        because: () => "You fixed a parent near the top before the ones below it.",
         fix: "Start at the last parent. The parts below must be heaps before you fix the top.",
       },
       {

@@ -155,14 +155,14 @@
         id: "adds-squares-up",
         rules: { jump: "added-squares" },
         name: "You count each jump from the last slot you tried.",
-        because: ({ row: [slot] }) => `You reached slot ${slot} by adding 1, then 4 more, then 9 more.`,
+        because: ({ row: [slot] }) => `You reached slot ${slot} by adding 1, then 4 more, and so on.`,
         fix: "Every jump starts again at the home slot: home + 1, home + 4, home + 9.",
       },
       {
         id: "doubles-instead",
         rules: { jump: "doubles" },
         name: "You double the try number instead of squaring it.",
-        because: ({ row: [slot] }) => `You reached slot ${slot} with jumps of 2, 4 and 6.`,
+        because: ({ row: [slot] }) => `You reached slot ${slot} with jumps of 2, 4, 6 and so on.`,
         fix: "Square the try number: 1, 4, 9.",
       },
       {

@@ -3,9 +3,10 @@
   const { h, stepName } = FWS.ui;
   const MARKS = {
     right: ["good", "✓", "Right"],
-    follows: ["good", "✓", "Follows from your earlier step", "follows"],
+    follows: ["good", "✓", "Follows from your own row", "follows from your row"],
     first: ["bad", "✗", "First wrong step", "first wrong step"],
-    wrong: ["bad", "✗", "Wrong", "wrong"],
+    again: ["bad", "✗", "Same mistake again", "same mistake"],
+    wrong: ["bad", "✗", "Another wrong step", "another mistake"],
   };
 
   /**
@@ -37,8 +38,9 @@
       const index = lines.length;
       const cells = alg.columns(input, index).map((column, i) => h("td", {}, control(column, index, value[i])));
       const side = h("td", { class: "side" });
-      const el = h("tr", {}, h("th", { scope: "row" }, stepName(alg, index, input)), cells, side);
-      lines.push({ el, cells, side });
+      const mark = h("span", { class: "mark" });
+      const el = h("tr", {}, h("th", { scope: "row" }, mark, stepName(alg, index, input)), cells, side);
+      lines.push({ el, cells, side, mark });
       clearMark(index);
       body.append(el);
     }
@@ -47,7 +49,8 @@
     const rowAt = (index) => boxes(index).map((box) => (locked ? box.textContent : box.value).trim());
 
     function clearMark(index) {
-      const { cells, side } = lines[index];
+      const { cells, side, mark } = lines[index];
+      mark.replaceChildren();
       cells.forEach((cell) => cell.classList.remove("wrong"));
       side.replaceChildren();
       if (!isList || locked) return;
@@ -136,10 +139,12 @@
           clearMark(i);
           if (i >= count) continue;
           const wrong = result.wrongSteps?.includes(i);
-          const kind = i === result.first && wrong ? "first" : wrong ? "wrong" : result.status === "wrong" && i > result.first ? "follows" : "right";
+          const explained = ["rule", "mixed"].includes(result.verdict) && !result.unexplained.includes(i);
+          const kind = !wrong ? (result.status === "wrong" && i > result.first ? "follows" : "right") : i === result.first ? "first" : explained ? "again" : "wrong";
           const [tone, sign, meaning, note] = MARKS[kind];
-          lines[i].side.replaceChildren(h("span", { class: `mark ${tone}` },
-            h("span", { "aria-hidden": "true" }, sign, note && h("small", {}, ` ${note}`)), h("span", { class: "hidden-text" }, meaning)));
+          lines[i].mark.className = `mark ${tone}`;
+          lines[i].mark.replaceChildren(h("span", { "aria-hidden": "true" }, sign), h("span", { class: "hidden-text" }, `${meaning}: `));
+          lines[i].side.replaceChildren(h("span", { class: `mark ${tone}`, "aria-hidden": "true" }, note ?? ""));
           if (kind === "first") (result.cells.length ? result.cells : lines[i].cells.map((_, c) => c)).forEach((c) => lines[i].cells[c].classList.add("wrong"));
         }
       },

@@ -1,6 +1,6 @@
 /* Layout of each page. */
 .stack { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
-.hero { display: grid; gap: 2rem 3.5rem; align-items: center; grid-template-columns: minmax(0, 1fr); }
+.hero { display: grid; gap: 2rem 3.5rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 60rem) { .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
 .hero p { font-size: 1.1rem; }
 .example { margin: 0; display: grid; gap: 0.75rem; }
@@ -20,7 +20,11 @@
 .groups li p { font-size: 0.95rem; }
 .groups .count { font: 1.15rem var(--hand); color: var(--green); }
 
-.exercise { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+.exercise { display: grid; gap: 1.5rem 3rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 64rem) {
+  .exercise { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .exercise > [role="status"] { position: sticky; top: 1rem; }
+}
 .given-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0; }
 .given-list dt { font-weight: 600; }
 .given-list dd { margin: 0; font: 1.15rem var(--print); }

@@ -11,7 +11,7 @@
   /* Light: an exam paper. Dark: a chalkboard. */
   --desk: light-dark(#dde4e6, #16221e);
   --paper: light-dark(#ffffff, #21312b);
-  --squares: light-dark(#e3edf5, #293c35);
+  --squares: light-dark(#eaf1f7, #273a33);
   --line: light-dark(#8b98a3, #7f968b);
   --text: light-dark(#1b2126, #edf2ec);
   --quiet: light-dark(#4f5b65, #b7c6bd);

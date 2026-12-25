@@ -124,7 +124,7 @@
         id: "goes-deep",
         rules: { from: "newest" },
         name: "You go deeper from the newest node. That is depth-first search.",
-        because: ({ row: [node], before }) => `You went on from ${before.seen.at(-1)} to ${node}, but an earlier node still had unvisited neighbours.`,
+        because: ({ row: [node] }) => `You went on from a newer node to ${node}, although an older one still had unvisited neighbours.`,
         fix: "Use a queue: finish all neighbours of the oldest node first.",
       },
       {
@@ -150,7 +150,7 @@
         id: "goes-wide",
         rules: { from: "oldest" },
         name: "You visit all neighbours of one node first. That is breadth-first search.",
-        because: ({ row: [node], before }) => `You went to ${node}, but ${before.seen.at(-1)}, the newest node, comes first.`,
+        because: ({ row: [node] }) => `You went to ${node}, next to an older node, although a newer one still had unvisited neighbours.`,
         fix: "Always continue from the newest node that still has unvisited neighbours.",
       },
       {
@@ -189,14 +189,14 @@
     chained: true,
     blurb: "Finish the nearest node, then update its neighbours.",
     how: "The start node is finished with distance 0. In each step, finish the unfinished node with the smallest total distance from the start, then see if it gives its neighbours a shorter way. If two nodes tie, take the earlier letter. Write each node as you finish it, with its total distance.",
-    step: "Finish",
+    step: "Step",
     rules: { pick: "total", add: "path", update: "always", from: "all" },
     wrong: [
       {
         id: "shortest-line-first",
         rules: { pick: "weight" },
         name: "You follow the shortest single line.",
-        because: ({ row: [node] }) => `The line to ${node} is short, but another node was nearer to the start in total.`,
+        because: ({ row: [node] }) => `The line to ${node} is the shortest one you could take, but that does not make it the shortest way from the start.`,
         fix: "Compare total distances from the start, not single lines.",
       },
       {
@@ -210,14 +210,19 @@
         id: "never-updates",
         rules: { update: "never" },
         name: "You keep the first distance you find.",
-        because: ({ row: [node, total] }) => `${total} was the first way you found to ${node}. A node you finished later gives a shorter one.`,
+        because({ before, input }) {
+          const rules = { pick: "total", add: "path", from: "all" };
+          const now = candidates(before, input, { ...rules, update: "always" });
+          const old = candidates(before, input, { ...rules, update: "never" }).find(({ total }, i) => total > now[i].total);
+          return `You still count ${old.node} as ${old.total} away, the first way you found. A node you finished after that gives a shorter way.`;
+        },
         fix: "Each time you finish a node, check again whether its neighbours can be reached in a shorter way.",
       },
       {
         id: "only-from-last",
         rules: { from: "last" },
         name: "You only look at neighbours of the last node.",
-        because: ({ row: [node], before }) => `You went on from ${before.last} to ${node}, but an unfinished node elsewhere was nearer to the start.`,
+        because: ({ row: [node], before }) => `You went on from ${before.last} to ${node}, without a look at the nodes beside your earlier ones.`,
         fix: "Compare all unfinished nodes that you have a distance for.",
       },
     ],

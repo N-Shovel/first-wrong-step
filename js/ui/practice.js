@@ -65,11 +65,12 @@
     }
 
     draw();
-    return h("section", { class: "exercise" },
-      FWS.ui.given(alg, input), drawing, grid.el, message,
-      h("div", { class: "actions" },
-        h("button", { type: "button", onclick: () => check(false) }, "Check so far"),
-        h("button", { type: "button", class: "second", onclick: () => check(true) }, "I'm finished")),
+    return h("div", { class: "exercise" },
+      h("div", { class: "stack" },
+        FWS.ui.given(alg, input), drawing, grid.el, message,
+        h("div", { class: "actions" },
+          h("button", { type: "button", onclick: () => check(false) }, "Check so far"),
+          h("button", { type: "button", class: "second", onclick: () => check(true) }, "I'm finished"))),
       reply);
   }
 
@@ -119,10 +120,10 @@
             h("h1", { tabindex: "-1" }, alg.title),
             h("p", { class: "quiet" }, own ? "Your own problem" : `Problem ${seed}`),
             h("details", { open: true }, h("summary", {}, "The rules used here"), h("p", {}, alg.how))),
-          answerForm(alg, input, place),
-          h("div", { class: "actions" }, h("button", { type: "button", class: "second", onclick: () => go(alg, newSeed()) }, "New problem"))),
+          answerForm(alg, input, place)),
         h("section", { class: "paper stack" },
           h("h2", {}, "Another problem"),
+          h("div", {}, h("button", { type: "button", class: "second", onclick: () => go(alg, newSeed()) }, "New numbers")),
           h("details", {}, h("summary", {}, "Check your own homework numbers"), ownForm(alg, input)),
           h("details", {}, h("summary", {}, "Open a problem by its number"), numberForm(alg))),
       ],

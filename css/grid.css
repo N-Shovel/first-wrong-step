@@ -2,16 +2,17 @@
 .scroll { overflow-x: auto; padding: 0.5rem 0.25rem; }
 .answers { border-collapse: collapse; }
 .answers th { font-weight: 600; padding: 0 0.75rem 0 0; text-align: left; white-space: nowrap; }
+.answers th .mark { display: inline-block; width: 1.5rem; }
+.answers .given th { padding-left: 1.5rem; }
 .answers thead th { padding: 0 0.25rem 0.25rem; text-align: center; font-size: 0.85rem; color: var(--quiet); }
 .answers td { position: relative; border: 1px solid var(--line); background: var(--paper); height: 2.75rem; min-width: var(--cell); padding: 0; text-align: center; }
 .answers .given td { font: 1.15rem var(--print); background: transparent; }
 .answers td input, .answers td select, .written {
   font: 1.45rem/1 var(--hand); color: var(--pen); text-align: center;
-  width: 100%; min-width: var(--cell); height: 2.7rem; min-height: 0; border: 0; border-radius: 0; background: transparent; padding: 0 0.2rem;
+  width: var(--cell); min-width: 100%; height: 2.7rem; min-height: 0; border: 0; border-radius: 0; background: transparent; padding: 0 0.2rem;
 }
-.answers td select { min-width: 6.5rem; }
 .answers td select option { font: 1rem var(--plain); background: var(--paper); color: var(--text); }
-.answers.few td { min-width: 6.5rem; }
+.answers.few { --cell: 7rem; }
 .written { display: grid; place-items: center; }
 
 /* The last cell of a row: the mark, or a button that copies the row above. */
@@ -20,11 +21,12 @@
 .mark { font: 1.5rem/1 var(--hand); }
 .mark.good { color: var(--green); }
 .mark.bad { color: var(--red); }
-.mark small { font-size: 1.1rem; }
+td .mark { font-size: 1.2rem; }
 
 /* A red pen circle. */
+.answers td.wrong { z-index: 1; }
 .answers td.wrong::after {
-  content: ""; position: absolute; inset: -5px -4px; pointer-events: none;
+  content: ""; position: absolute; inset: -5px max(-4px, 50% - 2.6rem); pointer-events: none;
   border: 2.5px solid var(--red); border-radius: 47% 53% 58% 42% / 56% 44% 52% 48%; transform: rotate(-5deg);
 }
 .answers td.wrong:nth-child(odd)::after { transform: rotate(4deg); border-radius: 55% 45% 44% 56% / 48% 55% 45% 52%; }
@@ -40,3 +42,9 @@
 .slots li { display: grid; justify-items: center; }
 .slots b { display: grid; place-items: center; font: 1.2rem var(--print); width: 2.8rem; height: 2.6rem; border: 1px solid var(--line); margin-left: -1px; background: var(--paper); }
 .slots small { color: var(--quiet); }
+
+@media (max-width: 40rem) {
+  .answers { --cell: 2.5rem; }
+  .answers.few { --cell: 5.6rem; }
+  .answers td.side .mark { display: none; }
+}

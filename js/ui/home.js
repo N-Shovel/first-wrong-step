@@ -11,7 +11,7 @@
     const grid = FWS.ui.grid({ alg, input, values: rows, locked: true });
     grid.mark(result, rows.length);
     return h("figure", { class: "example" },
-      h("figcaption", { class: "quiet" }, "An example: selection sort, one row per pass. The student wrote in blue or yellow."),
+      h("figcaption", { class: "quiet" }, "An example: selection sort, one row per pass. The handwriting is the student's."),
       grid.el, FWS.ui.note({ alg, input, rows, result }));
   }
 

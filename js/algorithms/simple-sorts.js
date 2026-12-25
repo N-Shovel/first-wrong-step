@@ -56,7 +56,7 @@
         rules: { exchange: "shift" },
         name: "You slide the other numbers along instead of swapping.",
         because: ({ before, row, index }) =>
-          `You put ${row[index]} in front, and then ${moved(before.list, row)} all changed place. A swap moves only two numbers.`,
+          `You put ${row[index]} in front, and ${FWS.words(row.filter((value, i) => i > index && value !== before.list[i]))} moved along. A swap moves only two numbers.`,
         fix: "Swap the smallest number with the first unsorted one. Everything else stays where it is.",
       },
       {
